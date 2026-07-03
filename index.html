@@ -1283,19 +1283,18 @@ function _doLogout(){
     <span style="font-size:22px">🇵🇪</span>
     <div><h1>SistemaPlanilla <span style="color:var(--dorado)">PRO</span></h1><span class="header-subtitle">Sistema de Planilla de Remuneraciones · Perú 2026 <span style="opacity:.55;font-size:10px;">· build 2026-06-21.3</span></span></div>
   </div>
-  <button id="btn-periodo-global" onclick="abrirModalPeriodo()" title="Cambiar período de planilla">
+  <div id="empresa-selector">
+    <span style="font-size:12px;opacity:.7">Empresa:</span>
+    <select id="sel-empresa" onchange="cambiarEmpresa(this.value)"></select>
+    <button class="btn-nueva-empresa" onclick="abrirModalEmpresa()">+ Nueva</button>
+    <div id="sync-status" style="margin-left:8px"></div>
+    <button id="btn-periodo-global" onclick="abrirModalPeriodo()" title="Cambiar período de planilla" style="margin-left:8px">
       <span style="font-size:16px">📅</span>
       <div style="display:flex;flex-direction:column;align-items:flex-start">
         <span class="pg-lbl">PERÍODO</span>
         <span class="pg-val" id="pg-val-display">---</span>
       </div>
     </button>
-    <div id="empresa-selector">
-    <span style="font-size:12px;opacity:.7">Empresa:</span>
-    <select id="sel-empresa" onchange="cambiarEmpresa(this.value)"></select>
-    <button class="btn-nueva-empresa" onclick="abrirModalEmpresa()">+ Nueva</button>
-    <div id="sync-status" style="margin-left:8px"></div>
-    <div id="firebase-storage-meter" style="margin-left:-40px;flex:1;max-width:400px;"></div>
   </div>
 </div>
 <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
@@ -3393,6 +3392,15 @@ function _doLogout(){
   <div class="page-title">⚙️ Configuración</div>
   <div class="page-sub">Parámetros legales 2026 y Tablas SUNAT — Planilla Electrónica / PLAME</div>
 
+  <div class="card">
+    <div class="card-title">☁️ Sincronización y Almacenamiento en la Nube</div>
+    <div class="page-sub" style="margin:-4px 0 10px 0;">Estado de la conexión con Firebase y espacio utilizado dentro del plan gratuito.</div>
+    <div id="firebase-storage-meter"></div>
+    <div class="btn-group" style="margin-top:10px;">
+      <button class="btn btn-outline" onclick="abrirConfigFirebase()">⚙️ Configurar conexión Firebase</button>
+    </div>
+  </div>
+
   <!-- Tabs de configuración -->
   <div class="tabs" id="cfg-tabs">
     <div class="tab active" onclick="switchTab(this,'cfg-tabs-content','cfg-tab-params')">📊 Parámetros 2026</div>
@@ -5021,11 +5029,12 @@ function eliminarFirmaEmpleador(){
 
 // Devuelve el HTML de la imagen de firma del empleador para insertar en documentos.
 // Si no hay firma configurada, devuelve una cadena vacía (sin imagen).
-function _firmaEmpresaHtml(claseImg){
+function _firmaEmpresaHtml(estiloImg){
   const emp = getEmpresa();
   if(!emp || !emp.firma) return '';
-  const cls = claseImg || 'boleta-firma-img';
-  return `<img src="${emp.firma}" class="${cls}" alt="Firma empleador">`;
+  // estiloImg es un string de CSS inline (ej. "max-height:40px;..."), no una clase.
+  const style = estiloImg || 'max-height:44px;max-width:140px;object-fit:contain;';
+  return `<img src="${emp.firma}" style="${style}" alt="Firma empleador">`;
 }
 
 // Redimensiona una imagen base64 a un ancho máximo y la recodifica como JPEG
@@ -7586,12 +7595,12 @@ function htmlBoleta(t,r,ae,mes,anio){
   </table>
   <div class="boleta-neto">NETO A PAGAR: S/ ${fmt(r.neto)}</div>
   <div class="boleta-firmas-grid">
-    <div><div class="boleta-firma-linea"></div>
+    <div><div style="height:34px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${t.apPat} ${t.apMat}, ${t.nombres}</b></div>
       <div style="text-align:center">${t.tipoDoc||'DNI'}: ${t.doc||'—'}</div></div>
-    <div style="position:relative">
-      ${emp.firma?`<img src="${emp.firma}" style="max-height:44px;max-width:140px;position:absolute;top:-54px;left:50%;transform:translateX(-50%);" alt="Firma">`:''}
-      <div class="boleta-firma-linea"></div>
+    <div>
+      <div style="height:34px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:32px;max-width:130px;object-fit:contain;" alt="Firma">`:''}</div>
+      <div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${emp.razon||'—'}</b></div>
       <div style="text-align:center">RUC: ${emp.ruc||'—'}</div></div>
   </div>`;
@@ -7642,7 +7651,7 @@ function _cssDosCopiaBoleta(){
     .boleta-copia-wrap .boleta-tabla th{padding:2px 9px;}
     .boleta-copia-wrap .boleta-tabla td{padding:1px 9px;}
     .boleta-copia-wrap .boleta-neto{padding:5px;font-size:12px;}
-    .boleta-copia-wrap .boleta-firmas-grid{padding:4px 16px 0;position:absolute;bottom:6px;left:0;width:100%;box-sizing:border-box;}
+    .boleta-copia-wrap .boleta-firmas-grid{padding:0 16px;margin-top:78px;}
     .boleta-copia-wrap .boleta-firma-linea{margin-top:0;}
     @media print{
       @page{size:A4 portrait;margin:6mm}
@@ -7690,7 +7699,7 @@ function _cssDosCopiaBoletaGratificacion(){
     .boleta-copia-wrap .gratb-tabla{font-size:8.5px;}
     .boleta-copia-wrap .gratb-tabla td{padding:1px 10px;}
     .boleta-copia-wrap .gratb-neto-box{padding:3px;font-size:10.5px;margin-top:2px;}
-    .boleta-copia-wrap .boleta-firmas-grid{padding:4px 16px 0;position:absolute;bottom:6px;left:0;width:100%;box-sizing:border-box;}
+    .boleta-copia-wrap .boleta-firmas-grid{padding:0 16px;margin-top:78px;}
     .boleta-copia-wrap .boleta-firma-linea{margin-top:0;}
     @media print{
       @page{size:A4 portrait;margin:6mm}
@@ -9057,12 +9066,12 @@ function htmlBoletaGratificacion(t,calc,periodo,anio,ciudad,fecha){
   <div class="gratb-neto-box">MONTO PAGADO: S/ ${fmt(calc.neto)}</div>
   <div style="padding:8px 18px 0;font-size:11px;color:#444;">SON: ${_liqNumLetras(calc.neto)}</div>
   <div class="boleta-firmas-grid" style="margin-top:6px;">
-    <div><div class="boleta-firma-linea"></div>
+    <div><div style="height:34px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${t.apPat} ${t.apMat}, ${t.nombres}</b></div>
       <div style="text-align:center">${t.tipoDoc||'DNI'}: ${t.doc||'—'}</div></div>
-    <div style="position:relative">
-      ${emp.firma?`<img src="${emp.firma}" style="max-height:44px;max-width:140px;position:absolute;top:-54px;left:50%;transform:translateX(-50%);" alt="Firma">`:''}
-      <div class="boleta-firma-linea"></div>
+    <div>
+      <div style="height:34px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:32px;max-width:130px;object-fit:contain;" alt="Firma">`:''}</div>
+      <div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${emp.razon||'—'}</b></div>
       <div style="text-align:center">RUC: ${emp.ruc||'—'}</div></div>
   </div>`;
@@ -10304,12 +10313,12 @@ function htmlLiquidacionDocumento(L, emp){
     </div>
 
     <div class="boleta-firmas-grid">
-      <div><div class="boleta-firma-linea"></div>
+      <div><div style="height:34px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
         <div style="text-align:center;margin-top:3px"><b>${nombreCompleto.toUpperCase()}</b></div>
         <div style="text-align:center">${t?(t.tipoDoc||'DNI')+': '+(t.doc||'—'):'—'}</div></div>
-      <div style="position:relative">
-        ${emp.firma?`<img src="${emp.firma}" style="max-height:44px;max-width:140px;position:absolute;top:-54px;left:50%;transform:translateX(-50%);" alt="Firma">`:''}
-        <div class="boleta-firma-linea"></div>
+      <div>
+        <div style="height:34px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:32px;max-width:130px;object-fit:contain;" alt="Firma">`:''}</div>
+        <div class="boleta-firma-linea" style="margin-top:0;"></div>
         <div style="text-align:center;margin-top:3px"><b>${emp.razon.toUpperCase()}</b></div>
         <div style="text-align:center">Empleador / Representante Legal${emp.ruc?' — RUC: '+emp.ruc:''}</div></div>
     </div>
