@@ -1205,6 +1205,15 @@ function _doLogout(){
 
 !function(){
   var K='planilla_login_v1', AK='AIzaSyCZYSuL1zzGkUHxtxLG73FpcHNbeMZF94E';
+  // Los enlaces de Consulta Cloud (?consulta=TOKEN) son la vista PÚBLICA del
+  // trabajador: de solo lectura, muestra únicamente su propia información, y
+  // el token único del enlace ya actúa como su llave de acceso. El login
+  // protege el panel de administración, no esta vista — pedirle correo y
+  // contraseña del administrador al trabajador dejaría el enlace inservible.
+  if(new URLSearchParams(window.location.search).get('consulta')){
+    document.getElementById('login-screen').style.display='none';
+    return;
+  }
   function hide(){
     document.getElementById('login-screen').style.display='none';
     setTimeout(function(){
