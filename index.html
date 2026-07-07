@@ -1324,6 +1324,8 @@ function _doLogout(){
   <div class="nav-item" onclick="irPagina('cts')"><span class="icon">💰</span> CTS</div>
   <div class="nav-item" onclick="irPagina('gratificaciones')"><span class="icon">🎁</span> Gratificaciones</div>
   <div class="nav-item" onclick="irPagina('rentaquinta')"><span class="icon">📐</span> Renta de Quinta</div>
+  <div class="nav-item" onclick="irPagina('honorarios')"><span class="icon">🧾</span> Recibos por Honorarios <span class="badge-nuevo">NUEVO</span></div>
+  <div class="nav-item" onclick="irPagina('subsidios')"><span class="icon">🏥</span> Subsidios EsSalud <span class="badge-nuevo">NUEVO</span></div>
   <div class="nav-section">Declaraciones</div>
   <div class="nav-item" onclick="irPagina('plame')"><span class="icon">📋</span> PLAME / T-Registro</div>
   <div class="nav-item" onclick="irPagina('afpnet')"><span class="icon">🏦</span> AFP Net</div>
@@ -2856,6 +2858,129 @@ function _doLogout(){
 </div>
 
 <!-- RENTA DE QUINTA CATEGORÍA -->
+<div class="page" id="page-subsidios">
+  <div class="page-title">🏥 Subsidios EsSalud — Descansos Médicos, Maternidad y Lactancia</div>
+  <div class="page-sub">Ley 26790 y su reglamento · CITT · Reembolso vía plataforma VIVA · Normativa vigente 2026</div>
+
+  <div class="alert alert-info">📌 <b>Reglas clave:</b> En <b>enfermedad/accidente común</b>, los primeros <b>20 días acumulados por año calendario</b> los paga el empleador como remuneración; desde el <b>día 21</b> subsidia EsSalud (máx. 11 meses y 10 días). En <b>maternidad</b> los <b>98 días</b> (128 si parto múltiple o hijo con discapacidad) son subsidiados íntegramente. Fórmula del subsidio: <b>(suma de las últimas 12 remuneraciones ÷ 360) × días subsidiados</b>. Requisito: 3 meses consecutivos (o 4 no consecutivos) de aportes en los 6 meses previos. El descanso debe estar sustentado con <b>CITT</b> (los certificados particulares se canjean en el CEVIT). El empleador paga al trabajador y solicita el <b>reembolso</b> a EsSalud por la plataforma VIVA.</div>
+
+  <div class="card">
+    <div class="card-title">📝 Registrar Descanso Médico / Licencia (CITT)</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Trabajador *</label><select id="sub-trabajador" onchange="_subRecalcularVista()"></select></div>
+      <div class="form-group"><label>Tipo de contingencia *</label>
+        <select id="sub-tipo" onchange="_subRecalcularVista()">
+          <option value="enfermedad">Enfermedad común (susp. PLAME 22)</option>
+          <option value="accidente">Accidente común (susp. PLAME 22)</option>
+          <option value="maternidad">Maternidad (susp. PLAME 21)</option>
+        </select></div>
+      <div class="form-group"><label>N° CITT *</label><input type="text" id="sub-citt" placeholder="A-123-00012345"></div>
+      <div class="form-group"><label>Fecha inicio *</label><input type="date" id="sub-inicio" onchange="_subRecalcularVista()"></div>
+      <div class="form-group"><label>Fecha fin *</label><input type="date" id="sub-fin" onchange="_subRecalcularVista()"></div>
+      <div class="form-group" id="sub-grupo-extension" style="display:none;"><label>¿Parto múltiple o hijo con discapacidad?</label>
+        <select id="sub-extension" onchange="_subRecalcularVista()"><option value="0">No (98 días)</option><option value="1">Sí (+30 días = 128)</option></select></div>
+      <div class="form-group"><label>Diagnóstico / Observación</label><input type="text" id="sub-diagnostico" placeholder="Opcional"></div>
+      <div class="form-group"><label>Remuneración diaria promedio S/ <span style="font-weight:400;color:#888;">(últimas 12 rem. ÷ 360 — editable)</span></label>
+        <input type="number" id="sub-remdiaria" step="0.01" min="0" oninput="_subRecalcularVista(true)"></div>
+    </div>
+    <input type="hidden" id="sub-id">
+    <div id="sub-desglose" style="margin:10px 0;"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="guardarSubsidio()">💾 Guardar Descanso</button>
+      <button class="btn btn-outline" onclick="limpiarFormSubsidio()">Limpiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Descansos y Subsidios Registrados</div>
+    <div id="tabla-subsidios"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🍼 Subsidio por Lactancia — S/ 820 por lactante</div>
+    <div class="alert alert-info" style="margin-bottom:12px;">ℹ️ El subsidio por lactancia <b>lo cobra la madre directamente en EsSalud</b> (Formulario 8011 o el trámite virtual "Lactancia Smart") — <b>no pasa por el empleador ni se reembolsa</b>. El lactante debe estar inscrito como derechohabiente. Plazo: 98 días + 6 meses desde el nacimiento. En parto múltiple se paga por cada niño. Este registro es informativo, para orientar al trabajador y llevar control interno.</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Trabajador(a) *</label><select id="lac-trabajador"></select></div>
+      <div class="form-group"><label>Fecha de nacimiento del lactante *</label><input type="date" id="lac-fnac"></div>
+      <div class="form-group"><label>N° de lactantes (parto múltiple)</label><input type="number" id="lac-cantidad" min="1" value="1"></div>
+      <div class="form-group"><label>Estado del trámite</label>
+        <select id="lac-estado"><option value="pendiente">Pendiente de trámite</option><option value="tramitado">Tramitado por la madre</option><option value="cobrado">Cobrado</option></select></div>
+    </div>
+    <input type="hidden" id="lac-id">
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="guardarLactancia()">💾 Guardar Registro</button>
+      <button class="btn btn-outline" onclick="limpiarFormLactancia()">Limpiar</button>
+    </div>
+    <div id="tabla-lactancias" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<div class="page" id="page-honorarios">
+  <div class="page-title">🧾 Recibos por Honorarios — Renta de 4ta Categoría</div>
+  <div class="page-sub">Registro de locadores de servicio y sus comprobantes · Retención 8% (recibos > S/ 1,500) · Generación de archivos de importación PLAME (.ps4 y .4ta)</div>
+
+  <div class="alert alert-info">📌 Los recibos por honorarios se declaran en el PLAME <b>en el mes en que se PAGAN</b> (principio del percibido), no en el mes de emisión. La retención del 8% aplica cuando el recibo supera <b>S/ 1,500</b>, salvo que el locador tenga <b>suspensión de retenciones</b> vigente (Formulario 1609). Los locadores no se registran en el T-Registro. Recibos en dólares: regístrelos convertidos a soles.</div>
+
+  <div class="card">
+    <div class="card-title">👤 Locadores de Servicio (Prestadores 4ta Categoría)</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tipo Doc.</label>
+        <select id="loc-tipodoc"><option value="01">DNI</option><option value="04">Carné de Extranjería</option><option value="07">Pasaporte</option></select></div>
+      <div class="form-group"><label>N° Documento *</label><input type="text" id="loc-doc" maxlength="15" placeholder="41945069"></div>
+      <div class="form-group"><label>RUC (10...)</label><input type="text" id="loc-ruc" maxlength="11" placeholder="10419450691"></div>
+      <div class="form-group"><label>Apellido Paterno *</label><input type="text" id="loc-appat"></div>
+      <div class="form-group"><label>Apellido Materno</label><input type="text" id="loc-apmat"></div>
+      <div class="form-group"><label>Nombres *</label><input type="text" id="loc-nombres"></div>
+      <div class="form-group"><label>Servicio que presta</label><input type="text" id="loc-servicio" placeholder="Asesoría contable"></div>
+      <div class="form-group"><label>¿Domiciliado en el Perú?</label>
+        <select id="loc-domiciliado"><option value="1">Sí</option><option value="0">No</option></select></div>
+      <div class="form-group"><label>¿Convenio doble imposición?</label>
+        <select id="loc-convenio"><option value="0">No</option><option value="1">Sí</option></select></div>
+      <div class="form-group"><label>¿Suspensión de retenciones (F.1609)?</label>
+        <select id="loc-suspension"><option value="0">No</option><option value="1">Sí — no retener</option></select></div>
+    </div>
+    <input type="hidden" id="loc-id">
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="guardarLocador()">💾 Guardar Locador</button>
+      <button class="btn btn-outline" onclick="limpiarFormLocador()">Limpiar</button>
+    </div>
+    <div id="tabla-locadores" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧾 Registrar Recibo por Honorarios</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Locador *</label><select id="rh-locador"></select></div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="rh-tipo"><option value="R">Recibo por Honorarios</option><option value="C">Nota de Crédito</option></select></div>
+      <div class="form-group"><label>Serie *</label><input type="text" id="rh-serie" maxlength="4" placeholder="E001" value="E001"></div>
+      <div class="form-group"><label>Número *</label><input type="text" id="rh-numero" maxlength="8" placeholder="123"></div>
+      <div class="form-group"><label>Fecha de Emisión *</label><input type="date" id="rh-femision"></div>
+      <div class="form-group"><label>Fecha de Pago *</label><input type="date" id="rh-fpago"></div>
+      <div class="form-group"><label>Monto del Servicio S/ *</label><input type="number" id="rh-monto" step="0.01" min="0" oninput="_rhPrevisualizarRetencion()"></div>
+      <div class="form-group"><label>Retención 8%</label><input type="text" id="rh-ret-preview" readonly style="background:#f4f6f9;font-weight:700;"></div>
+    </div>
+    <input type="hidden" id="rh-id">
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="guardarReciboHon()">💾 Guardar Recibo</button>
+      <button class="btn btn-outline" onclick="limpiarFormReciboHon()">Limpiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Recibos del Período (por fecha de pago) y Exportación PLAME</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;">
+      <div class="form-group" style="margin:0;"><label>Mes</label><select id="rh-per-mes"></select></div>
+      <div class="form-group" style="margin:0;"><label>Año</label><select id="rh-per-anio"></select></div>
+      <button class="btn btn-outline" onclick="renderRecibosHonPeriodo()">🔍 Ver período</button>
+      <button class="btn btn-success" onclick="exportarPs4()">⬇️ Archivo .ps4 (Prestadores)</button>
+      <button class="btn btn-success" onclick="exportar4ta()">⬇️ Archivo .4ta (Comprobantes)</button>
+    </div>
+    <div id="tabla-recibos-hon"></div>
+    <div class="alert alert-info" style="margin-top:10px;">📥 En el PDT PLAME: sección <b>PS 4ta Categoría → Importar archivo</b>. Importe <b>primero el .ps4</b> (identificación de los prestadores) y <b>luego el .4ta</b> (detalle de comprobantes). El PLAME validará los datos al importar.</div>
+  </div>
+</div>
+
 <div class="page" id="page-rentaquinta">
   <div class="page-title">📐 Renta de Quinta Categoría</div>
   <div class="page-sub">Plantilla de cálculo · Método SUNAT (R1 + R2) · Hasta 3 empleadores simultáneos</div>
@@ -4103,6 +4228,12 @@ function _initDB(data){
     if(t.area) t.area = t.area.toUpperCase();
   });
   if(!DB.planillas)DB.planillas=[];
+  // Recibos por Honorarios (4ta categoría): prestadores de servicio y sus comprobantes
+  if(!DB.locadores)DB.locadores=[];
+  if(!DB.recibosHon)DB.recibosHon=[];
+  // Subsidios EsSalud: descansos médicos/maternidad y registro de lactancia
+  if(!DB.subsidios)DB.subsidios=[];
+  if(!DB.lactancias)DB.lactancias=[];
   if(!DB.contratos)DB.contratos=[];
   if(!DB.vacaciones)DB.vacaciones=[];
   if(!DB.cts)DB.cts=[];
@@ -4854,6 +4985,8 @@ function irPagina(id){
     cts:()=>{renderBloqueoMesCTS();poblarSelect('ctsl-trabajador');renderPlanillaCTS();renderCTS();},
     gratificaciones:()=>{renderBloqueoMesGratificaciones();poblarSelect('gratb-trabajador');renderPlanillaGratificaciones();renderGratificaciones();},
     rentaquinta:()=>{poblarSelectorRentaQuinta();poblarSelect('q5cert-trabajador');_sincronizarRqUitDesdeConfig();renderRentaQuinta();},
+    honorarios:inicializarModuloHonorarios,
+    subsidios:inicializarModuloSubsidios,
     plame:()=>{},afpnet:()=>{},
     reportes:renderReporte,
     consultacloud:renderListaConsultaCloud,
@@ -5982,7 +6115,7 @@ function renderConsultaCloudTrabajador(t){
         ${_ccHtmlDatosPersonales(t)}
       </div>
       <div id="cc-boletas" class="cc-tab-content" style="display:none;">
-        ${_ccHtmlBoletas(t, aniosDisponibles)}
+        ${_ccHtmlBoletas(t)}
       </div>
       <div id="cc-vacciones" class="cc-tab-content" style="display:none;">
         ${_ccHtmlVacaciones(t)}
@@ -6008,8 +6141,10 @@ function renderConsultaCloudTrabajador(t){
       .cc-table th{text-align:left;background:#f7f8fa;padding:8px;color:#666;font-weight:600;}
       .cc-table td{padding:8px;border-bottom:1px solid #f2f3f5;}
       .cc-btn-desc{background:#1A3A5C;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;}
+      .cc-select{border:1.5px solid #dde1e7;border-radius:6px;padding:7px 8px;font-size:13px;background:#fff;color:#333;}
     </style>
   `;
+  _ccInicializarFiltroBoletas(t);
 }
 
 function _ccCambiarTab(btn, targetId){
@@ -6047,28 +6182,160 @@ function _ccHtmlDatosPersonales(t){
   `;
 }
 
-function _ccHtmlBoletas(t, anios){
-  const planillasDelTrab = (DB.planillas||[]).filter(p=>p.tId===t.id);
-  if(!planillasDelTrab.length){
-    return `<div class="cc-card"><p style="color:#888;text-align:center;padding:20px 0;">Aún no hay boletas generadas para su cuenta. Cuando su empleador procese la planilla del mes, aparecerá aquí.</p></div>`;
+// ── Pestaña "Mis Boletas" del portal del trabajador ──────────────
+// Historial completo desde la fecha de ingreso hasta el mes actual (o el cese),
+// con filtro por rango de fechas. Cada mes muestra la boleta guardada si
+// existe, o la calcula al vuelo (igual que la página interna de Boletas de
+// Pago), para que el trabajador nunca vea "vacío" un mes que sí trabajó.
+
+// Lista de {mes, anio} laborados por el trabajador, del ingreso a hoy/cese.
+function _ccMesesTrabajador(t){
+  const meses=[];
+  if(!t.ingreso) return meses;
+  const [aI,mI]=t.ingreso.split('-').map(Number);
+  const hoy=new Date();
+  let aF=hoy.getFullYear(), mF=hoy.getMonth()+1;
+  if(t.cese){ const [aC,mC]=t.cese.split('-').map(Number); if(aC&&mC){ aF=aC; mF=mC; } }
+  let a=aI, m=mI, guard=0;
+  while((a<aF || (a===aF && m<=mF)) && guard<600){
+    meses.push({mes:m, anio:a});
+    m++; if(m>12){m=1;a++;}
+    guard++;
   }
-  const filas = planillasDelTrab.sort((a,b)=> b.anio-a.anio || b.mes-a.mes).map(p=>{
-    return `<tr><td>${MESES[p.mes]} ${p.anio}</td><td>S/ ${fmt(p.neto||0)}</td><td><button class="cc-btn-desc" onclick="_ccVerBoleta('${t.id}',${p.mes},${p.anio})">📄 Ver / Descargar</button></td></tr>`;
-  }).join('');
-  return `<div class="cc-card"><h3>🧾 Historial de Boletas</h3>
-    <table class="cc-table"><thead><tr><th>Período</th><th>Neto Pagado</th><th>Acción</th></tr></thead><tbody>${filas}</tbody></table>
+  return meses;
+}
+
+// Obtiene los datos de la boleta de un mes: registro guardado, o cálculo al vuelo.
+function _ccDatosBoletaMes(t, mes, anio){
+  const pl=(DB.planillas||[]).find(p=>p.tId===t.id && parseInt(p.mes)===parseInt(mes) && parseInt(p.anio)===parseInt(anio));
+  const idxEmp=(DB.empresas||[]).findIndex(e=>e.id===t.empresaId);
+  if(idxEmp>=0) DB.empresaActual=idxEmp;
+  if(pl){
+    return {r:pl, ae:{essalud:pl.essalud||0,sis:pl.sis||0,sctrP:pl.sctrP||0,svlP:pl.svlP||0,total:(pl.essalud||0)+(pl.sis||0)+(pl.sctrP||0)+(pl.svlP||0)}};
+  }
+  try{
+    let dias=30;
+    if(t.ingreso){
+      const [aIngr,mIngr,dIngr]=t.ingreso.split('-').map(Number);
+      if(aIngr===parseInt(anio) && mIngr===parseInt(mes)){
+        const ultimoDia=Math.min(new Date(anio,mes,0).getDate(),30);
+        dias=Math.max(1,ultimoDia-dIngr+1);
+      }
+    }
+    const r=calcNeto(t,dias,0,0,0,0,0,0,0,parseInt(mes),parseInt(anio));
+    const ae=calcAportesEmpleador(t,r.totalIngr,r.aporteConceptosManual);
+    return {r,ae};
+  }catch(e){ console.error('cálculo boleta',mes,anio,e); return null; }
+}
+
+function _ccHtmlBoletas(t){
+  const meses=_ccMesesTrabajador(t);
+  if(!meses.length){
+    return `<div class="cc-card"><p style="color:#888;text-align:center;padding:20px 0;">Aún no hay boletas disponibles para su cuenta.</p></div>`;
+  }
+  const aniosUnicos=[...new Set(meses.map(x=>x.anio))];
+  const opAnios=aniosUnicos.map(a=>`<option value="${a}">${a}</option>`).join('');
+  const opMeses=MESES.map((n,i)=>i?`<option value="${i}">${n}</option>`:'').join('');
+  return `<div class="cc-card">
+    <h3>🧾 Mis Boletas — Filtrar por período</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;">
+      <div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">Desde</label>
+        <select id="cc-f-desde-mes" class="cc-select">${opMeses}</select>
+        <select id="cc-f-desde-anio" class="cc-select">${opAnios}</select></div>
+      <div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">Hasta</label>
+        <select id="cc-f-hasta-mes" class="cc-select">${opMeses}</select>
+        <select id="cc-f-hasta-anio" class="cc-select">${opAnios}</select></div>
+      <button class="cc-btn-desc" onclick="_ccFiltrarBoletas('${t.id}')">🔍 Filtrar</button>
+      <button class="cc-btn-desc" style="background:#0a7d43;" onclick="_ccImprimirRango('${t.id}')">🖨️ Imprimir / Guardar PDF del rango</button>
+    </div>
+    <div id="cc-boletas-lista"></div>
   </div>`;
 }
 
-function _ccVerBoleta(tId, mes, anio){
-  const t = DB.trabajadores.find(x=>x.id===tId); if(!t) return;
-  const pl = DB.planillas.find(p=>p.tId===tId&&p.mes===mes&&p.anio==anio);
-  const r = pl || calcNeto(t,diasProporcionales(t,mes,anio),0,0,0,0,0,0,0,mes,anio);
-  const ae = pl ? {essalud:pl.essalud||0,sis:pl.sis||0,sctrP:pl.sctrP||0,svlP:pl.svlP||0,total:(pl.essalud||0)+(pl.sis||0)+(pl.sctrP||0)+(pl.svlP||0)} : calcAportesEmpleador(t,r.totalIngr,r.aporteConceptosManual);
-  const html = htmlBoleta(t,r,ae,mes,anio);
-  const w = window.open('', '_blank');
-  w.document.write(html);
+// Fija el rango por defecto del filtro (enero del año en curso — o el ingreso
+// si fue después — hasta el mes actual) y muestra la lista inicial. Se llama
+// después de insertar el HTML del portal, porque los <script> dentro de
+// innerHTML no se ejecutan.
+function _ccInicializarFiltroBoletas(t){
+  const meses=_ccMesesTrabajador(t);
+  if(!meses.length) return;
+  const ult=meses[meses.length-1];
+  const pri=meses.find(x=>x.anio===ult.anio)||meses[0];
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=String(v); };
+  set('cc-f-desde-mes',pri.mes); set('cc-f-desde-anio',pri.anio);
+  set('cc-f-hasta-mes',ult.mes); set('cc-f-hasta-anio',ult.anio);
+  _ccFiltrarBoletas(t.id);
+}
+
+// Meses del trabajador dentro del rango elegido en los selects del filtro.
+function _ccMesesEnRango(t){
+  const dm=parseInt(document.getElementById('cc-f-desde-mes').value), da=parseInt(document.getElementById('cc-f-desde-anio').value);
+  const hm=parseInt(document.getElementById('cc-f-hasta-mes').value), ha=parseInt(document.getElementById('cc-f-hasta-anio').value);
+  if(da>ha || (da===ha && dm>hm)){ alert('El rango no es válido: "Desde" es posterior a "Hasta".'); return null; }
+  return _ccMesesTrabajador(t).filter(x=> (x.anio>da||(x.anio===da&&x.mes>=dm)) && (x.anio<ha||(x.anio===ha&&x.mes<=hm)) );
+}
+
+function _ccFiltrarBoletas(tId){
+  const t=DB.trabajadores.find(x=>x.id===tId); if(!t) return;
+  const lista=document.getElementById('cc-boletas-lista'); if(!lista) return;
+  const rango=_ccMesesEnRango(t); if(!rango) return;
+  if(!rango.length){ lista.innerHTML='<p style="color:#888;text-align:center;padding:14px 0;">No hay boletas en ese rango.</p>'; return; }
+  const filas=[...rango].reverse().map(x=>{
+    const d=_ccDatosBoletaMes(t,x.mes,x.anio);
+    const neto=d?fmt(d.r.neto||0):'—';
+    return `<tr><td>${MESES[x.mes]} ${x.anio}</td><td>S/ ${neto}</td>
+      <td><button class="cc-btn-desc" onclick="_ccVerBoleta('${t.id}',${x.mes},${x.anio})">📄 Ver / Descargar</button></td></tr>`;
+  }).join('');
+  lista.innerHTML=`<table class="cc-table"><thead><tr><th>Período</th><th>Neto Pagado</th><th>Acción</th></tr></thead><tbody>${filas}</tbody></table>
+    <p style="font-size:11px;color:#999;margin:8px 0 0;">Mostrando ${rango.length} período(s). Use "Imprimir / Guardar PDF del rango" para obtener todas juntas en un solo documento.</p>`;
+}
+
+// Abre un documento nuevo con una o varias boletas, con el MISMO CSS del
+// sistema (sin él, la boleta saldría como texto plano), un botón de imprimir
+// (que en el celular también permite "Guardar como PDF"), y salto de página
+// entre boletas al imprimir.
+function _ccAbrirDocBoletas(t, listaMeses, titulo){
+  const cssCompleto=document.querySelector('style').textContent;
+  let cuerpos='';
+  listaMeses.forEach(x=>{
+    const d=_ccDatosBoletaMes(t,x.mes,x.anio);
+    if(d) cuerpos+=`<div class="cc-doc-page">${htmlBoleta(t,d.r,d.ae,x.mes,x.anio)}</div>`;
+  });
+  if(!cuerpos){ alert('No se pudo generar ninguna boleta en ese rango.'); return; }
+  const w=window.open('','_blank');
+  if(!w){ alert('El navegador bloqueó la ventana. Permita ventanas emergentes para este sitio.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title>
+  <style>
+    ${cssCompleto}
+    html,body{margin:0;background:#e8eaef;}
+    .cc-doc-toolbar{position:sticky;top:0;background:#1A3A5C;padding:10px;text-align:center;z-index:50;}
+    .cc-doc-toolbar button{background:#C9A84C;color:#1A3A5C;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:800;cursor:pointer;}
+    .cc-doc-page{background:#fff;max-width:800px;margin:14px auto;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+    @media print{
+      .cc-doc-toolbar{display:none!important;}
+      html,body{background:#fff;}
+      .cc-doc-page{box-shadow:none;margin:0;max-width:none;page-break-after:always;}
+      .cc-doc-page:last-child{page-break-after:auto;}
+      *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+      @page{size:A4 portrait;margin:8mm;}
+    }
+  </style></head><body>
+    <div class="cc-doc-toolbar"><button onclick="window.print()">🖨️ Imprimir / Guardar como PDF</button></div>
+    ${cuerpos}
+  </body></html>`);
   w.document.close();
+}
+
+function _ccVerBoleta(tId, mes, anio){
+  const t=DB.trabajadores.find(x=>x.id===tId); if(!t) return;
+  _ccAbrirDocBoletas(t, [{mes:parseInt(mes),anio:parseInt(anio)}], 'Boleta '+MESES[parseInt(mes)]+' '+anio);
+}
+
+function _ccImprimirRango(tId){
+  const t=DB.trabajadores.find(x=>x.id===tId); if(!t) return;
+  const rango=_ccMesesEnRango(t); if(!rango) return;
+  if(!rango.length){ alert('No hay boletas en ese rango.'); return; }
+  _ccAbrirDocBoletas(t, rango, 'Boletas de '+(t.nombres||'')+' — '+rango.length+' período(s)');
 }
 
 function _ccHtmlVacaciones(t){
@@ -15199,6 +15466,550 @@ function generarCartaAperturaMultipleCTS(){
   <div class="btn-group" style="margin-top:16px;justify-content:center;">
     <button class="btn btn-warning" onclick="_imprimirDocumentoCese('ctcam-imprimible','Solicitud de Apertura de CTS - Múltiple')">🖨️ Imprimir / Guardar PDF</button>
   </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// SUBSIDIOS ESSALUD — INCAPACIDAD TEMPORAL, MATERNIDAD Y LACTANCIA
+// Ley 26790 y reglamento (D.S. 009-97-SA), vigente 2026:
+//  · Enfermedad/accidente común: primeros 20 días ACUMULADOS por año
+//    calendario a cargo del empleador; desde el día 21, subsidio EsSalud
+//    (máximo 11 meses y 10 días = 340 días).
+//  · Maternidad: 98 días (49+49) subsidiados íntegros; 128 si parto
+//    múltiple o hijo con discapacidad (Ley 26644, Ley 30367).
+//  · Fórmula: (suma de las últimas 12 remuneraciones ÷ 360) × días.
+//  · Lactancia: S/ 820 por lactante, cobrado por la madre directamente
+//    en EsSalud (no pasa por el empleador).
+//  · PLAME: días subsidiados → suspensión tipo 21 (maternidad) o 22
+//    (enfermedad/accidente común).
+// ════════════════════════════════════════════════════════════
+const SUB_DIAS_EMPLEADOR_ANIO = 20;   // días/año a cargo del empleador (enfermedad)
+const SUB_MAX_DIAS_SUBSIDIO   = 340;  // 11 meses y 10 días
+const SUB_MONTO_LACTANCIA     = 820;  // S/ por lactante
+
+function _subsidiosEmpresa(){ return (DB.subsidios||[]).filter(s=>s.empresaId===getEmpresa().id); }
+function _lactanciasEmpresa(){ return (DB.lactancias||[]).filter(s=>s.empresaId===getEmpresa().id); }
+
+// Días calendario inclusivos entre dos fechas YYYY-MM-DD
+function _subDiasEntre(ini, fin){
+  if(!ini||!fin) return 0;
+  const d1=new Date(ini+'T00:00:00'), d2=new Date(fin+'T00:00:00');
+  const dias=Math.round((d2-d1)/86400000)+1;
+  return dias>0?dias:0;
+}
+
+// Días de enfermedad/accidente ya usados por el trabajador en el año
+// calendario del descanso (suma de registros previos, sin contar el que
+// se está editando). El tope de 20 días del empleador es ACUMULADO anual.
+function _subDiasUsadosAnio(tId, anio, exceptoId){
+  return _subsidiosEmpresa()
+    .filter(s=>s.tId===tId && s.tipo!=='maternidad' && s.id!==exceptoId && s.inicio && s.inicio.startsWith(String(anio)))
+    .reduce((acc,s)=>acc+(s.diasTotales||0),0);
+}
+
+// Remuneración diaria promedio: suma de las últimas 12 remuneraciones
+// mensuales ÷ 360 (fórmula del reglamento). Usa las planillas guardadas
+// de los 12 meses previos al inicio del descanso; los meses sin planilla
+// guardada se completan con el sueldo básico actual (aproximación editable).
+function _subRemDiariaPromedio(t, fechaInicio){
+  if(!t) return 0;
+  let a=new Date().getFullYear(), m=new Date().getMonth()+1;
+  if(fechaInicio){ const p=fechaInicio.split('-').map(Number); a=p[0]; m=p[1]; }
+  let suma=0;
+  for(let i=1;i<=12;i++){
+    m--; if(m<1){m=12;a--;}
+    const pl=(DB.planillas||[]).find(p=>p.tId===t.id && parseInt(p.mes)===m && parseInt(p.anio)===a);
+    suma += pl ? (pl.totalIngr||pl.remBasica||t.sueldo||0) : (t.sueldo||0);
+  }
+  return Math.round((suma/360)*100)/100;
+}
+
+// Desglose del descanso: cuántos días asume el empleador y cuántos EsSalud
+function _subCalcularDesglose(tipo, tId, inicio, fin, extension, exceptoId){
+  const diasTotales=_subDiasEntre(inicio,fin);
+  if(!diasTotales) return null;
+  if(tipo==='maternidad'){
+    const tope = extension==='1' ? 128 : 98;
+    return { diasTotales, diasEmpleador:0, diasSubsidio:Math.min(diasTotales,tope), tope,
+      excedente: Math.max(0, diasTotales-tope) };
+  }
+  const anio=parseInt(inicio.split('-')[0]);
+  const usados=_subDiasUsadosAnio(tId,anio,exceptoId);
+  const cupoEmpleador=Math.max(0, SUB_DIAS_EMPLEADOR_ANIO-usados);
+  const diasEmpleador=Math.min(diasTotales,cupoEmpleador);
+  const diasSubsidio=Math.min(diasTotales-diasEmpleador, SUB_MAX_DIAS_SUBSIDIO);
+  return { diasTotales, diasEmpleador, diasSubsidio, usadosPrevios:usados,
+    excedente: Math.max(0, diasTotales-diasEmpleador-diasSubsidio) };
+}
+
+function _subRecalcularVista(mantenerRem){
+  const grupoExt=document.getElementById('sub-grupo-extension');
+  const tipo=document.getElementById('sub-tipo').value;
+  if(grupoExt) grupoExt.style.display = tipo==='maternidad' ? '' : 'none';
+  const t=(DB.trabajadores||[]).find(x=>x.id===document.getElementById('sub-trabajador').value);
+  const inicio=document.getElementById('sub-inicio').value;
+  const remEl=document.getElementById('sub-remdiaria');
+  if(t && !mantenerRem){ remEl.value=_subRemDiariaPromedio(t,inicio)||''; }
+  const fin=document.getElementById('sub-fin').value;
+  const cont=document.getElementById('sub-desglose');
+  if(!t||!inicio||!fin){ cont.innerHTML=''; return; }
+  if(fin<inicio){ cont.innerHTML='<div class="alert alert-danger">⚠️ La fecha fin es anterior a la fecha de inicio.</div>'; return; }
+  const d=_subCalcularDesglose(tipo,t.id,inicio,fin,document.getElementById('sub-extension')?document.getElementById('sub-extension').value:'0',document.getElementById('sub-id').value||null);
+  if(!d){ cont.innerHTML=''; return; }
+  const remDiaria=parseFloat(remEl.value)||0;
+  const montoEmpleador=Math.round(d.diasEmpleador*remDiaria*100)/100;
+  const montoSubsidio=Math.round(d.diasSubsidio*remDiaria*100)/100;
+  let html=`<div style="background:#f4f8fc;border:1px solid #d7e3f0;border-radius:8px;padding:12px 14px;font-size:13px;">
+    <b>Desglose del descanso (${d.diasTotales} día${d.diasTotales>1?'s':''} calendario):</b><br>`;
+  if(document.getElementById('sub-tipo').value==='maternidad'){
+    html+=`· Días subsidiados por EsSalud: <b>${d.diasSubsidio}</b> de un máximo de ${d.tope} → <b>S/ ${fmt(montoSubsidio)}</b><br>`;
+    if(d.excedente>0) html+=`· <span style="color:#c0392b;">⚠️ ${d.excedente} día(s) exceden el tope legal de ${d.tope} — verifique el CITT.</span><br>`;
+  }else{
+    html+=`· A cargo del <b>empleador</b> (remuneración): <b>${d.diasEmpleador}</b> día(s) → S/ ${fmt(montoEmpleador)} <span style="color:#888;">(usados antes este año: ${d.usadosPrevios} de ${SUB_DIAS_EMPLEADOR_ANIO})</span><br>
+    · <b>Subsidiados por EsSalud</b> (desde el día 21 acumulado): <b>${d.diasSubsidio}</b> día(s) → <b>S/ ${fmt(montoSubsidio)}</b><br>`;
+    if(d.excedente>0) html+=`· <span style="color:#c0392b;">⚠️ ${d.excedente} día(s) superan el máximo subsidiable de ${SUB_MAX_DIAS_SUBSIDIO} días (11 meses y 10 días).</span><br>`;
+  }
+  html+=`<span style="color:#777;font-size:11.5px;">PLAME: declare los días subsidiados con suspensión tipo <b>${document.getElementById('sub-tipo').value==='maternidad'?'21':'22'}</b>. El monto del subsidio es concepto no remunerativo (no afecto a AFP/ONP ni EsSalud).</span>
+  </div>`;
+  cont.innerHTML=html;
+}
+
+function guardarSubsidio(){
+  const tId=document.getElementById('sub-trabajador').value;
+  const tipo=document.getElementById('sub-tipo').value;
+  const citt=document.getElementById('sub-citt').value.trim();
+  const inicio=document.getElementById('sub-inicio').value;
+  const fin=document.getElementById('sub-fin').value;
+  if(!tId){ alert('Seleccione el trabajador.'); return; }
+  if(!citt){ alert('Ingrese el N° de CITT. Si el descanso fue emitido por un médico particular, primero debe canjearse por un CITT en el CEVIT de EsSalud.'); return; }
+  if(!inicio||!fin){ alert('Complete las fechas de inicio y fin.'); return; }
+  if(fin<inicio){ alert('La fecha fin no puede ser anterior al inicio.'); return; }
+  const extension=document.getElementById('sub-extension')?document.getElementById('sub-extension').value:'0';
+  const id=document.getElementById('sub-id').value||('SUB'+Date.now());
+  const d=_subCalcularDesglose(tipo,tId,inicio,fin,extension,id);
+  const remDiaria=parseFloat(document.getElementById('sub-remdiaria').value)||0;
+  const reg={ id, empresaId:getEmpresa().id, tId, tipo, citt, inicio, fin,
+    extension: tipo==='maternidad'?extension:'0',
+    diagnostico:document.getElementById('sub-diagnostico').value.trim(),
+    remDiaria,
+    diasTotales:d.diasTotales, diasEmpleador:d.diasEmpleador, diasSubsidio:d.diasSubsidio,
+    montoEmpleador:Math.round(d.diasEmpleador*remDiaria*100)/100,
+    montoSubsidio:Math.round(d.diasSubsidio*remDiaria*100)/100 };
+  const idx=(DB.subsidios||[]).findIndex(s=>s.id===id);
+  if(idx>=0) DB.subsidios[idx]=reg; else DB.subsidios.push(reg);
+  guardarDB(); limpiarFormSubsidio(); renderSubsidios();
+}
+function limpiarFormSubsidio(){
+  ['sub-citt','sub-inicio','sub-fin','sub-diagnostico','sub-remdiaria','sub-id'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('sub-tipo').value='enfermedad';
+  if(document.getElementById('sub-extension')) document.getElementById('sub-extension').value='0';
+  const d=document.getElementById('sub-desglose'); if(d) d.innerHTML='';
+  _subRecalcularVista();
+}
+function editarSubsidio(id){
+  const s=(DB.subsidios||[]).find(x=>x.id===id); if(!s) return;
+  document.getElementById('sub-id').value=s.id;
+  document.getElementById('sub-trabajador').value=s.tId;
+  document.getElementById('sub-tipo').value=s.tipo;
+  document.getElementById('sub-citt').value=s.citt||'';
+  document.getElementById('sub-inicio').value=s.inicio||'';
+  document.getElementById('sub-fin').value=s.fin||'';
+  if(document.getElementById('sub-extension')) document.getElementById('sub-extension').value=s.extension||'0';
+  document.getElementById('sub-diagnostico').value=s.diagnostico||'';
+  document.getElementById('sub-remdiaria').value=s.remDiaria||'';
+  _subRecalcularVista(true);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function eliminarSubsidio(id){
+  if(!confirm('¿Eliminar este descanso?')) return;
+  DB.subsidios=DB.subsidios.filter(s=>s.id!==id);
+  guardarDB(); renderSubsidios();
+}
+function renderSubsidios(){
+  const cont=document.getElementById('tabla-subsidios'); if(!cont) return;
+  const lista=_subsidiosEmpresa().sort((a,b)=>(b.inicio||'').localeCompare(a.inicio||''));
+  if(!lista.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">Aún no hay descansos registrados.</p>'; return; }
+  const nombreTipo={enfermedad:'Enfermedad',accidente:'Accidente',maternidad:'Maternidad'};
+  cont.innerHTML=`<table class="tabla"><thead><tr><th>Trabajador</th><th>Tipo</th><th>CITT</th><th>Período</th><th>Días<br>Empleador</th><th>Días<br>EsSalud</th><th>Monto<br>Subsidio</th><th>Acciones</th></tr></thead><tbody>${
+    lista.map(s=>{
+      const t=(DB.trabajadores||[]).find(x=>x.id===s.tId)||{};
+      return `<tr>
+        <td>${t.apPat||'?'} ${t.apMat||''}, ${t.nombres||''}</td>
+        <td>${nombreTipo[s.tipo]||s.tipo}${s.extension==='1'?' (128d)':''}</td>
+        <td>${s.citt}</td>
+        <td>${_fmtFechaDDMMAAAA(s.inicio)} — ${_fmtFechaDDMMAAAA(s.fin)}<br><span style="font-size:10.5px;color:#888;">${s.diasTotales} días</span></td>
+        <td style="text-align:center;">${s.diasEmpleador||0}</td>
+        <td style="text-align:center;"><b>${s.diasSubsidio||0}</b></td>
+        <td style="text-align:right;"><b>S/ ${fmt(s.montoSubsidio||0)}</b></td>
+        <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="imprimirLiquidacionSubsidio('${s.id}')">🖨️</button>
+        <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="editarSubsidio('${s.id}')">✏️</button>
+        <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="eliminarSubsidio('${s.id}')">🗑️</button></td>
+      </tr>`;
+    }).join('')
+  }</tbody></table>
+  <p style="font-size:11.5px;color:#777;margin:8px 0 0;">🖨️ imprime la hoja de liquidación del subsidio, útil como sustento interno y para el trámite de reembolso en la plataforma VIVA de EsSalud.</p>`;
+}
+
+// Hoja de liquidación imprimible del subsidio (sustento para el reembolso VIVA)
+function imprimirLiquidacionSubsidio(id){
+  const s=(DB.subsidios||[]).find(x=>x.id===id); if(!s) return;
+  const t=(DB.trabajadores||[]).find(x=>x.id===s.tId)||{};
+  const emp=DB.empresas.find(e=>e.id===s.empresaId)||getEmpresa();
+  const nombreTipo={enfermedad:'INCAPACIDAD TEMPORAL — ENFERMEDAD COMÚN',accidente:'INCAPACIDAD TEMPORAL — ACCIDENTE COMÚN',maternidad:'MATERNIDAD'};
+  const cssCompleto=document.querySelector('style').textContent;
+  const w=window.open('','_blank');
+  if(!w){ alert('Permita ventanas emergentes para imprimir.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Liquidación de Subsidio</title><style>${cssCompleto}
+    html,body{margin:0;background:#fff;font-family:Arial,sans-serif;}
+    .liq-doc{max-width:760px;margin:0 auto;padding:40px 34px;font-size:12.5px;color:#111;}
+    .liq-doc table{width:100%;border-collapse:collapse;margin:8px 0;}
+    .liq-doc td,.liq-doc th{border:1px solid #bbb;padding:6px 9px;font-size:12px;}
+    .liq-doc th{background:#eef2f7;text-align:left;}
+    .noprint{text-align:center;padding:12px;}
+    @media print{ .noprint{display:none;} @page{size:A4 portrait;margin:14mm;} }
+  </style></head><body>
+  <div class="noprint"><button onclick="window.print()" style="background:#1A3A5C;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button></div>
+  <div class="liq-doc">
+    <h2 style="text-align:center;margin:0 0 2px;">LIQUIDACIÓN DE SUBSIDIO POR ${nombreTipo[s.tipo]||''}</h2>
+    <p style="text-align:center;margin:0 0 16px;color:#555;">Ley N° 26790 — Seguro Social de Salud (EsSalud)</p>
+    <table>
+      <tr><th style="width:32%;">Empleador</th><td>${emp.razon||'—'} — RUC: ${emp.ruc||'—'}</td></tr>
+      <tr><th>Trabajador(a)</th><td>${t.apPat||''} ${t.apMat||''}, ${t.nombres||''} — ${t.tipoDoc||'DNI'}: ${t.doc||'—'}</td></tr>
+      <tr><th>N° CITT</th><td>${s.citt}</td></tr>
+      <tr><th>Período del descanso</th><td>Del ${_fmtFechaDDMMAAAA(s.inicio)} al ${_fmtFechaDDMMAAAA(s.fin)} (${s.diasTotales} días calendario)</td></tr>
+      ${s.diagnostico?`<tr><th>Diagnóstico / Obs.</th><td>${s.diagnostico}</td></tr>`:''}
+    </table>
+    <h3 style="margin:16px 0 4px;">Cálculo del subsidio</h3>
+    <table>
+      <tr><th>Remuneración diaria promedio<br><span style="font-weight:400;">(suma últimas 12 remuneraciones ÷ 360)</span></th><td style="text-align:right;">S/ ${fmt(s.remDiaria)}</td></tr>
+      ${s.tipo!=='maternidad'?`<tr><th>Días a cargo del empleador (hasta 20 acumulados/año)</th><td style="text-align:right;">${s.diasEmpleador} día(s) — S/ ${fmt(s.montoEmpleador)}</td></tr>`:''}
+      <tr><th>Días subsidiados por EsSalud</th><td style="text-align:right;">${s.diasSubsidio} día(s)</td></tr>
+      <tr><th style="background:#dfe9f5;">MONTO DEL SUBSIDIO</th><td style="text-align:right;font-weight:800;background:#dfe9f5;">S/ ${fmt(s.montoSubsidio)}</td></tr>
+    </table>
+    <p style="font-size:11px;color:#555;">El subsidio no tiene carácter remunerativo (no afecto a aportes previsionales ni a EsSalud). Los días subsidiados se declaran en la PLAME con suspensión de labores tipo ${s.tipo==='maternidad'?'21':'22'}. El empleador que pagó el subsidio puede solicitar el reembolso a EsSalud a través de la plataforma VIVA.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:80px;text-align:center;">
+      <div><div style="border-top:1px solid #666;padding-top:6px;"><b>${t.apPat||''} ${t.apMat||''}, ${t.nombres||''}</b><br><span style="font-size:11px;">${t.tipoDoc||'DNI'}: ${t.doc||'—'}</span></div></div>
+      <div><div style="border-top:1px solid #666;padding-top:6px;"><b>${(emp.razon||'').toUpperCase()}</b><br><span style="font-size:11px;">RUC: ${emp.ruc||'—'}</span></div></div>
+    </div>
+  </div></body></html>`);
+  w.document.close();
+}
+
+// ── Lactancia ──────────────────────────────────────────────────
+function guardarLactancia(){
+  const tId=document.getElementById('lac-trabajador').value;
+  const fnac=document.getElementById('lac-fnac').value;
+  const cantidad=Math.max(1,parseInt(document.getElementById('lac-cantidad').value)||1);
+  if(!tId){ alert('Seleccione el trabajador(a).'); return; }
+  if(!fnac){ alert('Ingrese la fecha de nacimiento del lactante.'); return; }
+  const id=document.getElementById('lac-id').value||('LAC'+Date.now());
+  const reg={ id, empresaId:getEmpresa().id, tId, fnac, cantidad,
+    monto:SUB_MONTO_LACTANCIA*cantidad,
+    estado:document.getElementById('lac-estado').value };
+  const idx=(DB.lactancias||[]).findIndex(l=>l.id===id);
+  if(idx>=0) DB.lactancias[idx]=reg; else DB.lactancias.push(reg);
+  guardarDB(); limpiarFormLactancia(); renderLactancias();
+}
+function limpiarFormLactancia(){
+  ['lac-fnac','lac-id'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('lac-cantidad').value='1';
+  document.getElementById('lac-estado').value='pendiente';
+}
+function editarLactancia(id){
+  const l=(DB.lactancias||[]).find(x=>x.id===id); if(!l) return;
+  document.getElementById('lac-id').value=l.id;
+  document.getElementById('lac-trabajador').value=l.tId;
+  document.getElementById('lac-fnac').value=l.fnac||'';
+  document.getElementById('lac-cantidad').value=l.cantidad||1;
+  document.getElementById('lac-estado').value=l.estado||'pendiente';
+}
+function eliminarLactancia(id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  DB.lactancias=DB.lactancias.filter(l=>l.id!==id);
+  guardarDB(); renderLactancias();
+}
+// Fecha límite para tramitar: 98 días + 6 meses desde el nacimiento
+function _lacFechaLimite(fnac){
+  if(!fnac) return '';
+  const d=new Date(fnac+'T00:00:00');
+  d.setDate(d.getDate()+98);
+  d.setMonth(d.getMonth()+6);
+  return d.toISOString().split('T')[0];
+}
+function renderLactancias(){
+  const cont=document.getElementById('tabla-lactancias'); if(!cont) return;
+  const lista=_lactanciasEmpresa().sort((a,b)=>(b.fnac||'').localeCompare(a.fnac||''));
+  if(!lista.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">Aún no hay registros de lactancia.</p>'; return; }
+  const nombreEstado={pendiente:'⏳ Pendiente',tramitado:'📨 Tramitado',cobrado:'✅ Cobrado'};
+  const hoy=new Date().toISOString().split('T')[0];
+  cont.innerHTML=`<table class="tabla"><thead><tr><th>Trabajador(a)</th><th>Nacimiento</th><th>Lactantes</th><th>Monto (S/ 820 c/u)</th><th>Plazo máx. trámite</th><th>Estado</th><th></th></tr></thead><tbody>${
+    lista.map(l=>{
+      const t=(DB.trabajadores||[]).find(x=>x.id===l.tId)||{};
+      const limite=_lacFechaLimite(l.fnac);
+      const vencido = l.estado==='pendiente' && limite && limite<hoy;
+      return `<tr>
+        <td>${t.apPat||'?'} ${t.apMat||''}, ${t.nombres||''}</td>
+        <td>${_fmtFechaDDMMAAAA(l.fnac)}</td>
+        <td style="text-align:center;">${l.cantidad}</td>
+        <td style="text-align:right;"><b>S/ ${fmt(l.monto)}</b></td>
+        <td>${_fmtFechaDDMMAAAA(limite)}${vencido?' <span style="color:#c0392b;font-weight:700;">⚠️ vencido</span>':''}</td>
+        <td>${nombreEstado[l.estado]||l.estado}</td>
+        <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="editarLactancia('${l.id}')">✏️</button>
+        <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="eliminarLactancia('${l.id}')">🗑️</button></td>
+      </tr>`;
+    }).join('')
+  }</tbody></table>`;
+}
+
+function inicializarModuloSubsidios(){
+  poblarSelect('sub-trabajador');
+  poblarSelect('lac-trabajador');
+  renderSubsidios();
+  renderLactancias();
+  _subRecalcularVista();
+}
+
+// ════════════════════════════════════════════════════════════
+// RECIBOS POR HONORARIOS — RENTA DE 4TA CATEGORÍA
+// Registro de locadores y comprobantes, retención del 8% (recibos > S/ 1,500
+// sin suspensión), y generación de los archivos de importación del PLAME:
+//   Estructura 7  → .ps4 (identificación del prestador)
+//   Estructura 20 → .4ta (detalle de comprobantes)
+// según el Anexo 3 de la R.M. 121-2011-TR. Los recibos se declaran en el
+// período de su FECHA DE PAGO (principio del percibido).
+// ════════════════════════════════════════════════════════════
+const RH_TOPE_RETENCION = 1500;   // Monto a partir del cual se retiene
+const RH_TASA_RETENCION = 0.08;   // 8% renta de 4ta
+
+function _locadoresEmpresa(){
+  return (DB.locadores||[]).filter(l=>l.empresaId===getEmpresa().id);
+}
+function _recibosHonEmpresa(){
+  return (DB.recibosHon||[]).filter(r=>r.empresaId===getEmpresa().id);
+}
+
+function guardarLocador(){
+  const doc=document.getElementById('loc-doc').value.trim();
+  const apPat=document.getElementById('loc-appat').value.trim().toUpperCase();
+  const nombres=document.getElementById('loc-nombres').value.trim().toUpperCase();
+  if(!doc||!apPat||!nombres){ alert('Complete N° de documento, apellido paterno y nombres.'); return; }
+  const id=document.getElementById('loc-id').value||('L'+Date.now());
+  const reg={
+    id, empresaId:getEmpresa().id,
+    tipoDoc:document.getElementById('loc-tipodoc').value,
+    doc, ruc:document.getElementById('loc-ruc').value.trim(),
+    apPat, apMat:document.getElementById('loc-apmat').value.trim().toUpperCase(), nombres,
+    servicio:document.getElementById('loc-servicio').value.trim(),
+    domiciliado:document.getElementById('loc-domiciliado').value,
+    convenio:document.getElementById('loc-convenio').value,
+    suspension:document.getElementById('loc-suspension').value
+  };
+  const idx=(DB.locadores||[]).findIndex(l=>l.id===id);
+  if(idx>=0) DB.locadores[idx]=reg; else DB.locadores.push(reg);
+  guardarDB();
+  limpiarFormLocador();
+  renderLocadores(); poblarSelectLocadores();
+}
+function limpiarFormLocador(){
+  ['loc-doc','loc-ruc','loc-appat','loc-apmat','loc-nombres','loc-servicio','loc-id'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('loc-tipodoc').value='01';
+  document.getElementById('loc-domiciliado').value='1';
+  document.getElementById('loc-convenio').value='0';
+  document.getElementById('loc-suspension').value='0';
+}
+function editarLocador(id){
+  const l=(DB.locadores||[]).find(x=>x.id===id); if(!l) return;
+  document.getElementById('loc-id').value=l.id;
+  document.getElementById('loc-tipodoc').value=l.tipoDoc||'01';
+  document.getElementById('loc-doc').value=l.doc||'';
+  document.getElementById('loc-ruc').value=l.ruc||'';
+  document.getElementById('loc-appat').value=l.apPat||'';
+  document.getElementById('loc-apmat').value=l.apMat||'';
+  document.getElementById('loc-nombres').value=l.nombres||'';
+  document.getElementById('loc-servicio').value=l.servicio||'';
+  document.getElementById('loc-domiciliado').value=l.domiciliado||'1';
+  document.getElementById('loc-convenio').value=l.convenio||'0';
+  document.getElementById('loc-suspension').value=l.suspension||'0';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function eliminarLocador(id){
+  const tieneRecibos=(DB.recibosHon||[]).some(r=>r.locadorId===id);
+  if(tieneRecibos){ alert('Este locador tiene recibos registrados. Elimine primero sus recibos.'); return; }
+  if(!confirm('¿Eliminar este locador?')) return;
+  DB.locadores=DB.locadores.filter(l=>l.id!==id);
+  guardarDB(); renderLocadores(); poblarSelectLocadores();
+}
+function renderLocadores(){
+  const cont=document.getElementById('tabla-locadores'); if(!cont) return;
+  const lista=_locadoresEmpresa();
+  if(!lista.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">Aún no hay locadores registrados.</p>'; return; }
+  cont.innerHTML=`<table class="tabla"><thead><tr><th>Documento</th><th>Apellidos y Nombres</th><th>Servicio</th><th>Suspensión Ret.</th><th>Acciones</th></tr></thead><tbody>${
+    lista.map(l=>`<tr>
+      <td>${l.tipoDoc==='01'?'DNI':l.tipoDoc==='04'?'CE':'PAS'} ${l.doc}${l.ruc?'<br><span style="font-size:10px;color:#888;">RUC: '+l.ruc+'</span>':''}</td>
+      <td>${l.apPat} ${l.apMat||''}, ${l.nombres}</td>
+      <td>${l.servicio||'—'}</td>
+      <td>${l.suspension==='1'?'✅ Sí (no retener)':'—'}</td>
+      <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="editarLocador('${l.id}')">✏️</button> <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="eliminarLocador('${l.id}')">🗑️</button></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+function poblarSelectLocadores(){
+  const sel=document.getElementById('rh-locador'); if(!sel) return;
+  sel.innerHTML='<option value="">— Seleccione —</option>'+_locadoresEmpresa().map(l=>`<option value="${l.id}">${l.apPat} ${l.apMat||''}, ${l.nombres} (${l.doc})</option>`).join('');
+}
+
+// Calcula la retención según regla SUNAT: 8% si el monto supera S/ 1,500,
+// salvo que el locador tenga suspensión de retenciones. Las notas de crédito
+// no llevan retención.
+function _rhCalcularRetencion(monto, locador, tipo){
+  if(tipo==='C') return {aplica:0, retenido:0};
+  if(!locador || locador.suspension==='1') return {aplica:0, retenido:0};
+  if((monto||0) > RH_TOPE_RETENCION) return {aplica:1, retenido:Math.round(monto*RH_TASA_RETENCION*100)/100};
+  return {aplica:0, retenido:0};
+}
+function _rhPrevisualizarRetencion(){
+  const monto=parseFloat(document.getElementById('rh-monto').value)||0;
+  const loc=(DB.locadores||[]).find(l=>l.id===document.getElementById('rh-locador').value);
+  const tipo=document.getElementById('rh-tipo').value;
+  const ret=_rhCalcularRetencion(monto,loc,tipo);
+  document.getElementById('rh-ret-preview').value = ret.aplica ? ('S/ '+fmt(ret.retenido)) : (loc&&loc.suspension==='1'?'No retener (suspensión)':'No aplica (≤ S/ 1,500)');
+}
+
+function guardarReciboHon(){
+  const locadorId=document.getElementById('rh-locador').value;
+  const serie=document.getElementById('rh-serie').value.trim().toUpperCase();
+  const numero=document.getElementById('rh-numero').value.trim();
+  const femision=document.getElementById('rh-femision').value;
+  const fpago=document.getElementById('rh-fpago').value;
+  const monto=parseFloat(document.getElementById('rh-monto').value)||0;
+  if(!locadorId){ alert('Seleccione el locador.'); return; }
+  if(!serie||!numero){ alert('Complete serie y número del comprobante.'); return; }
+  if(!femision||!fpago){ alert('Complete la fecha de emisión y la fecha de pago.'); return; }
+  if(fpago<femision){ alert('La fecha de pago no puede ser anterior a la fecha de emisión (el PLAME lo rechaza).'); return; }
+  if(monto<=0){ alert('Ingrese el monto del servicio.'); return; }
+  const loc=(DB.locadores||[]).find(l=>l.id===locadorId);
+  const tipo=document.getElementById('rh-tipo').value;
+  const ret=_rhCalcularRetencion(monto,loc,tipo);
+  const id=document.getElementById('rh-id').value||('RH'+Date.now());
+  const reg={ id, empresaId:getEmpresa().id, locadorId, tipo, serie, numero, femision, fpago, monto,
+    indRetencion:ret.aplica, retenido:ret.retenido, neto:Math.round((monto-ret.retenido)*100)/100 };
+  const idx=(DB.recibosHon||[]).findIndex(r=>r.id===id);
+  if(idx>=0) DB.recibosHon[idx]=reg; else DB.recibosHon.push(reg);
+  guardarDB();
+  limpiarFormReciboHon();
+  // Mostrar el período de la fecha de pago del recibo recién guardado
+  const [aP,mP]=fpago.split('-').map(Number);
+  const selM=document.getElementById('rh-per-mes'), selA=document.getElementById('rh-per-anio');
+  if(selM) selM.value=String(mP);
+  if(selA){ if(![...selA.options].some(o=>o.value===String(aP))) selA.add(new Option(aP,aP)); selA.value=String(aP); }
+  renderRecibosHonPeriodo();
+}
+function limpiarFormReciboHon(){
+  ['rh-numero','rh-femision','rh-fpago','rh-monto','rh-id','rh-ret-preview'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('rh-tipo').value='R';
+}
+function editarReciboHon(id){
+  const r=(DB.recibosHon||[]).find(x=>x.id===id); if(!r) return;
+  document.getElementById('rh-id').value=r.id;
+  document.getElementById('rh-locador').value=r.locadorId;
+  document.getElementById('rh-tipo').value=r.tipo||'R';
+  document.getElementById('rh-serie').value=r.serie||'E001';
+  document.getElementById('rh-numero').value=r.numero||'';
+  document.getElementById('rh-femision').value=r.femision||'';
+  document.getElementById('rh-fpago').value=r.fpago||'';
+  document.getElementById('rh-monto').value=r.monto||'';
+  _rhPrevisualizarRetencion();
+}
+function eliminarReciboHon(id){
+  if(!confirm('¿Eliminar este recibo?')) return;
+  DB.recibosHon=DB.recibosHon.filter(r=>r.id!==id);
+  guardarDB(); renderRecibosHonPeriodo();
+}
+
+function _rhRecibosDelPeriodo(){
+  const mes=parseInt(document.getElementById('rh-per-mes').value);
+  const anio=parseInt(document.getElementById('rh-per-anio').value);
+  return _recibosHonEmpresa().filter(r=>{
+    if(!r.fpago) return false;
+    const [a,m]=r.fpago.split('-').map(Number);
+    return a===anio && m===mes;
+  });
+}
+function renderRecibosHonPeriodo(){
+  const cont=document.getElementById('tabla-recibos-hon'); if(!cont) return;
+  const lista=_rhRecibosDelPeriodo();
+  if(!lista.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">No hay recibos con fecha de pago en este período.</p>'; return; }
+  let totalMonto=0, totalRet=0;
+  const filas=lista.map(r=>{
+    const l=(DB.locadores||[]).find(x=>x.id===r.locadorId)||{};
+    totalMonto+=r.monto||0; totalRet+=r.retenido||0;
+    return `<tr>
+      <td>${l.apPat||'?'} ${l.apMat||''}, ${l.nombres||''}</td>
+      <td>${r.tipo==='C'?'N.Crédito':'RxH'} ${r.serie}-${r.numero}</td>
+      <td>${_fmtFechaDDMMAAAA(r.femision)}</td>
+      <td>${_fmtFechaDDMMAAAA(r.fpago)}</td>
+      <td style="text-align:right;">S/ ${fmt(r.monto)}</td>
+      <td style="text-align:right;">${r.indRetencion?('S/ '+fmt(r.retenido)):'—'}</td>
+      <td style="text-align:right;"><b>S/ ${fmt(r.neto)}</b></td>
+      <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="editarReciboHon('${r.id}')">✏️</button> <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="eliminarReciboHon('${r.id}')">🗑️</button></td>
+    </tr>`;
+  }).join('');
+  cont.innerHTML=`<table class="tabla"><thead><tr><th>Locador</th><th>Comprobante</th><th>F. Emisión</th><th>F. Pago</th><th>Monto</th><th>Ret. 8%</th><th>Neto Pagado</th><th></th></tr></thead>
+    <tbody>${filas}</tbody>
+    <tfoot><tr style="font-weight:800;background:#f2f5f9;"><td colspan="4">TOTALES (${lista.length} recibo${lista.length>1?'s':''})</td>
+      <td style="text-align:right;">S/ ${fmt(totalMonto)}</td><td style="text-align:right;">S/ ${fmt(totalRet)}</td>
+      <td style="text-align:right;">S/ ${fmt(totalMonto-totalRet)}</td><td></td></tr></tfoot></table>
+    <p style="font-size:11.5px;color:#777;margin:8px 0 0;">💡 El total retenido (S/ ${fmt(totalRet)}) es el importe a declarar y pagar a SUNAT por Retenciones de Renta de 4ta Categoría en el PLAME de este período.</p>`;
+}
+
+// ── Exportación PLAME ──────────────────────────────────────────
+// Nombre de archivo requerido por el PDT: 0601 + AAAA + MM + RUC + extensión
+function _rhNombreArchivoPlame(ext){
+  const mes=String(document.getElementById('rh-per-mes').value).padStart(2,'0');
+  const anio=document.getElementById('rh-per-anio').value;
+  return '0601'+anio+mes+(getEmpresa().ruc||'')+'.'+ext;
+}
+function _rhDescargarTxt(nombre, contenido){
+  const blob=new Blob([contenido],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=nombre;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},300);
+}
+// Estructura 7 (.ps4): tipoDoc|numDoc|apPaterno|apMaterno|nombres|domiciliado|convenio|
+function exportarPs4(){
+  const lista=_rhRecibosDelPeriodo();
+  if(!lista.length){ alert('No hay recibos en el período seleccionado. Registre recibos primero.'); return; }
+  const idsLoc=[...new Set(lista.map(r=>r.locadorId))];
+  const lineas=idsLoc.map(id=>{
+    const l=(DB.locadores||[]).find(x=>x.id===id)||{};
+    return [l.tipoDoc||'01', l.doc||'', l.apPat||'', l.apMat||'', l.nombres||'', l.domiciliado||'1', l.convenio||'0'].join('|')+'|';
+  });
+  _rhDescargarTxt(_rhNombreArchivoPlame('ps4'), lineas.join('\r\n')+'\r\n');
+}
+// Estructura 20 (.4ta): tipoDoc|numDoc|tipoComprobante|serie|numero|fEmision|fPago|monto|indRetencion|
+function exportar4ta(){
+  const lista=_rhRecibosDelPeriodo();
+  if(!lista.length){ alert('No hay recibos en el período seleccionado. Registre recibos primero.'); return; }
+  const df=s=>{ const [a,m,d]=s.split('-'); return `${d}/${m}/${a}`; };
+  const lineas=lista.map(r=>{
+    const l=(DB.locadores||[]).find(x=>x.id===r.locadorId)||{};
+    return [l.tipoDoc||'01', l.doc||'', r.tipo||'R', r.serie||'', r.numero||'', df(r.femision), df(r.fpago), Number(r.monto||0).toFixed(2), r.indRetencion?'1':'0'].join('|')+'|';
+  });
+  _rhDescargarTxt(_rhNombreArchivoPlame('4ta'), lineas.join('\r\n')+'\r\n');
+}
+// Poblar selects del período con el período global como valor inicial
+function inicializarModuloHonorarios(){
+  const selM=document.getElementById('rh-per-mes'), selA=document.getElementById('rh-per-anio');
+  if(selM && !selM.options.length){
+    selM.innerHTML=MESES.map((n,i)=>i?`<option value="${i}">${n}</option>`:'').join('');
+    const anioActual=new Date().getFullYear();
+    const anios=new Set([anioActual-1,anioActual,anioActual+1]);
+    (DB.recibosHon||[]).forEach(r=>{ if(r.fpago) anios.add(parseInt(r.fpago.split('-')[0])); });
+    selA.innerHTML=[...anios].sort().map(a=>`<option value="${a}">${a}</option>`).join('');
+    selM.value=String(window._periodoGlobal?window._periodoGlobal.mes:new Date().getMonth()+1);
+    selA.value=String(window._periodoGlobal?window._periodoGlobal.anio:anioActual);
+  }
+  renderLocadores(); poblarSelectLocadores(); renderRecibosHonPeriodo();
 }
 
 // ════════════════════════════════════════════════════════════
