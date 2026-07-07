@@ -5814,8 +5814,46 @@ function _detectarYMostrarConsultaCloud(){
 // imprimir/guardar como PDF usando el diálogo de impresión nativo del navegador.
 function _ccMostrarBoletaDirecta(t, mes, anio){
   const cont = document.getElementById('vista-consulta-cloud');
-  const pl = DB.planillas.find(p=>p.tId===t.id&&p.mes===mes&&p.anio==anio);
-  if(!pl){
+
+  // La boleta del panel interno se muestra aunque la planilla del mes nunca se
+  // haya guardado con "💾 Guardar": la página "Boletas de Pago" la calcula al
+  // vuelo. Esta vista pública debe comportarse EXACTAMENTE igual — si no,
+  // el trabajador ve "boleta no encontrada" para una boleta que el empleador
+  // sí puede ver en su pantalla. (Comparaciones flexibles de tipos por si el
+  // registro viajó por Firestore con mes/anio como texto.)
+  const pl = (DB.planillas||[]).find(p=>p.tId===t.id && parseInt(p.mes)===parseInt(mes) && parseInt(p.anio)===parseInt(anio));
+
+  // La empresa activa del dispositivo puede no ser la del trabajador (el
+  // sistema es multiempresa): se apunta temporalmente a la suya para que el
+  // encabezado, régimen y cálculos salgan con los datos correctos.
+  const idxEmp = (DB.empresas||[]).findIndex(e=>e.id===t.empresaId);
+  if(idxEmp>=0) DB.empresaActual = idxEmp;
+
+  let r, ae;
+  if(pl){
+    r = pl;
+    ae = {essalud:pl.essalud||0,sis:pl.sis||0,sctrP:pl.sctrP||0,svlP:pl.svlP||0,total:(pl.essalud||0)+(pl.sis||0)+(pl.sctrP||0)+(pl.svlP||0)};
+  } else {
+    try{
+      // Mismo cálculo al vuelo que cargarBoleta(), incluidos los días
+      // proporcionales si el trabajador ingresó ese mismo mes.
+      let diasBoleta=30;
+      if(t.ingreso){
+        const [aIngr,mIngr,dIngr]=t.ingreso.split('-').map(Number);
+        if(aIngr===parseInt(anio) && mIngr===parseInt(mes)){
+          const ultimoDia=Math.min(new Date(anio,mes,0).getDate(),30);
+          diasBoleta=Math.max(1,ultimoDia-dIngr+1);
+        }
+      }
+      r = calcNeto(t,diasBoleta,0,0,0,0,0,0,0,parseInt(mes),parseInt(anio));
+      ae = calcAportesEmpleador(t,r.totalIngr,r.aporteConceptosManual);
+    }catch(e){
+      console.error('Cálculo de boleta al vuelo falló:', e);
+      r = null;
+    }
+  }
+
+  if(!r){
     cont.innerHTML = `<div style="max-width:480px;margin:80px auto;text-align:center;padding:0 20px;font-family:Arial,sans-serif;">
       <div style="font-size:48px;">📭</div>
       <h2 style="color:#856404;margin-top:10px;">Boleta no encontrada</h2>
@@ -5824,8 +5862,6 @@ function _ccMostrarBoletaDirecta(t, mes, anio){
     </div>`;
     return;
   }
-  const r = pl;
-  const ae = {essalud:pl.essalud||0,sis:pl.sis||0,sctrP:pl.sctrP||0,svlP:pl.svlP||0,total:(pl.essalud||0)+(pl.sis||0)+(pl.sctrP||0)+(pl.svlP||0)};
   const boletaHtml = htmlBoleta(t,r,ae,mes,anio);
   // El iframe usa srcdoc, que NO hereda el <style> del documento padre: hay que
   // construir un documento HTML autocontenido con el mismo CSS del sistema
