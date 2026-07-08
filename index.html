@@ -1178,9 +1178,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     </div>
     <div style="margin-bottom:8px">
       <label style="display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:6px;letter-spacing:.5px">CONTRASEÑA</label>
-      <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"
-        style="width:100%;padding:11px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;outline:none"
-        onkeydown="if(event.key==='Enter')_doLogin()">
+      <div style="position:relative;">
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"
+          style="width:100%;padding:11px 42px 11px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;outline:none"
+          onkeydown="if(event.key==='Enter')_doLogin()">
+        <button type="button" id="login-pass-eye" onclick="var i=document.getElementById('login-password');var v=i.type==='password';i.type=v?'text':'password';this.textContent=v?'🙈':'👁️';this.title=v?'Ocultar contraseña':'Ver contraseña';"
+          title="Ver contraseña"
+          style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;padding:6px;line-height:1;">👁️</button>
+      </div>
     </div>
     <button onclick="_doLogin()"
       style="width:100%;padding:13px;background:#1A3A5C;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px">
@@ -1326,6 +1331,9 @@ function _doLogout(){
   <div class="nav-item" onclick="irPagina('rentaquinta')"><span class="icon">📐</span> Renta de Quinta</div>
   <div class="nav-item" onclick="irPagina('honorarios')"><span class="icon">🧾</span> Recibos por Honorarios <span class="badge-nuevo">NUEVO</span></div>
   <div class="nav-item" onclick="irPagina('subsidios')"><span class="icon">🏥</span> Subsidios EsSalud <span class="badge-nuevo">NUEVO</span></div>
+  <div class="nav-item" onclick="irPagina('prestamos')"><span class="icon">💵</span> Préstamos y Adelantos <span class="badge-nuevo">NUEVO</span></div>
+  <div class="nav-item" onclick="irPagina('utilidades')"><span class="icon">📊</span> Utilidades (D.Leg. 892) <span class="badge-nuevo">NUEVO</span></div>
+  <div class="nav-item" onclick="irPagina('retjudiciales')"><span class="icon">⚖️</span> Retenciones Judiciales <span class="badge-nuevo">NUEVO</span></div>
   <div class="nav-section">Declaraciones</div>
   <div class="nav-item" onclick="irPagina('plame')"><span class="icon">📋</span> PLAME / T-Registro</div>
   <div class="nav-item" onclick="irPagina('afpnet')"><span class="icon">🏦</span> AFP Net</div>
@@ -1437,11 +1445,14 @@ function _doLogout(){
     <div style="margin-top:14px;">
       <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:6px;">Logo empresa (aparecerá en boletas PDF)</label>
       <div class="file-drop" onclick="document.getElementById('logo-file').click()"><span id="logo-txt">🖼️ Clic para subir logo (PNG/JPG recomendado)</span><input type="file" id="logo-file" accept="image/*" style="display:none" onchange="subirLogo(event)"></div>
-      <img id="logo-preview" src="" style="max-height:60px;margin-top:8px;display:none;border-radius:6px;">
+      <div id="logo-preview-wrap" style="display:none;margin-top:8px;align-items:center;gap:10px;">
+        <img id="logo-preview" src="" style="max-height:60px;border-radius:6px;border:1px solid #eee;padding:4px;background:#fff;">
+        <button onclick="eliminarLogoEmpresa()" style="background:#e74c3c;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer">🗑️ Quitar</button>
+      </div>
     </div>
     <div style="margin-top:14px;">
       <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:6px;">✍️ Firma del Empleador (aparecerá en todos los documentos generados)</label>
-      <div class="file-drop" onclick="document.getElementById('firma-file').click()"><span id="firma-txt">✍️ Clic para subir firma escaneada (PNG/JPG con fondo blanco)</span><input type="file" id="firma-file" accept="image/*" style="display:none" onchange="subirFirmaEmpleador(event)"></div>
+      <div class="file-drop" onclick="document.getElementById('firma-file').click()"><span id="firma-txt">✍️ Clic para subir firma (PNG/JPG o foto) — el sistema la recorta, limpia el fondo y optimiza automáticamente</span><input type="file" id="firma-file" accept="image/*" style="display:none" onchange="subirFirmaEmpleador(event)"></div>
       <div id="firma-preview-wrap" style="display:none;margin-top:8px;display:flex;align-items:center;gap:10px;">
         <img id="firma-preview" src="" style="max-height:70px;max-width:200px;border:1px solid #eee;border-radius:6px;padding:4px;background:#fff;">
         <button onclick="eliminarFirmaEmpleador()" style="background:#e74c3c;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer">🗑️ Quitar</button>
@@ -1663,7 +1674,8 @@ function _doLogout(){
       <div class="form-group"><label>Descuento Tardanzas (minutos)</label><input type="number" id="calc-tardanza" value="0" min="0" oninput="recalcular()"></div>
       <div class="form-group"><label>Otros Descuentos (S/)</label><input type="number" id="calc-otros-desc" value="0" min="0" step="0.01" oninput="recalcular()"></div>
     </div>
-    <div class="btn-group"><button class="btn btn-success" onclick="recalcular()">🧮 Calcular</button><button class="btn btn-outline" onclick="limpiarCalculo()">🔄 Limpiar</button></div>
+    <div id="calc-asis-info" style="margin:4px 0 8px;"></div>
+    <div class="btn-group"><button class="btn btn-success" onclick="recalcular()">🧮 Calcular</button><button class="btn btn-primary" onclick="traerDesdeAsistencia()">📥 Traer de Hoja de Asistencia</button><button class="btn btn-outline" onclick="limpiarCalculo()">🔄 Limpiar</button></div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
     <div class="card"><div class="card-title">💚 Ingresos</div><div id="plan-ingresos"></div></div>
@@ -2858,6 +2870,118 @@ function _doLogout(){
 </div>
 
 <!-- RENTA DE QUINTA CATEGORÍA -->
+<div class="page" id="page-retjudiciales">
+  <div class="page-title">⚖️ Retenciones Judiciales — Pensión de Alimentos</div>
+  <div class="page-sub">Descuento automático mensual por mandato judicial · Tope legal 60% (art. 648 CPC) · Reporte de depósitos al beneficiario</div>
+
+  <div class="alert alert-info">📌 <b>Reglas legales:</b> El empleador notificado con un mandato judicial de retención está <b>obligado</b> a descontarla de la remuneración del trabajador y depositarla al beneficiario — incumplir genera responsabilidad solidaria. Por <b>pensión de alimentos</b> el embargo puede alcanzar hasta el <b>60%</b> del total de ingresos, con la sola deducción de los descuentos de ley (AFP/ONP y renta de 5ta) — art. 648 inc. 6 del Código Procesal Civil. El porcentaje ordenado se aplica sobre esa base neta legal e incluye, salvo que la resolución diga lo contrario, gratificaciones y demás conceptos. La retención se aplica automáticamente en cada planilla mientras el mandato esté activo.</div>
+
+  <div class="card">
+    <div class="card-title">📝 Registrar Mandato de Retención</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Trabajador *</label><select id="rj-trabajador"></select></div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="rj-tipo"><option value="alimentos">Pensión de alimentos</option><option value="judicial">Otra retención judicial</option></select></div>
+      <div class="form-group"><label>N° Expediente *</label><input type="text" id="rj-expediente" placeholder="00123-2026-0-1801-JP-FC-01"></div>
+      <div class="form-group"><label>Juzgado</label><input type="text" id="rj-juzgado" placeholder="1° Juzgado de Paz Letrado de Lima"></div>
+      <div class="form-group"><label>Modo de cálculo *</label>
+        <select id="rj-modo" onchange="_rjPrevisualizar()"><option value="porcentaje">Porcentaje de la remuneración</option><option value="monto">Monto fijo mensual</option></select></div>
+      <div class="form-group"><label>Valor * <span id="rj-valor-label" style="font-weight:400;color:#888;">(% sobre ingresos menos descuentos de ley)</span></label>
+        <input type="number" id="rj-valor" step="0.01" min="0" oninput="_rjPrevisualizar()"></div>
+      <div class="form-group"><label>Beneficiario(a) *</label><input type="text" id="rj-beneficiario" placeholder="Nombre completo"></div>
+      <div class="form-group"><label>DNI Beneficiario</label><input type="text" id="rj-benef-doc" maxlength="15"></div>
+      <div class="form-group"><label>Cuenta de depósito (Banco de la Nación u otra)</label><input type="text" id="rj-cuenta" placeholder="04-123-456789"></div>
+      <div class="form-group"><label>Vigente desde — Mes/Año *</label>
+        <div style="display:flex;gap:6px;"><select id="rj-mes1" style="flex:1;"></select><select id="rj-anio1" style="flex:1;"></select></div></div>
+    </div>
+    <input type="hidden" id="rj-id">
+    <div id="rj-preview" style="margin:8px 0;"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="guardarRetJudicial()">💾 Guardar Retención</button>
+      <button class="btn btn-outline" onclick="limpiarFormRetJudicial()">Limpiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Retenciones Registradas y Reporte del Período</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;">
+      <div class="form-group" style="margin:0;"><label>Mes</label><select id="rj-per-mes"></select></div>
+      <div class="form-group" style="margin:0;"><label>Año</label><select id="rj-per-anio"></select></div>
+      <button class="btn btn-outline" onclick="renderRetJudiciales()">🔍 Ver período</button>
+    </div>
+    <div id="tabla-retjudiciales"></div>
+  </div>
+</div>
+
+<div class="page" id="page-utilidades">
+  <div class="page-title">📊 Participación de Utilidades — D.Leg. 892</div>
+  <div class="page-sub">Cálculo anual: 50% por días laborados + 50% por remuneraciones · Tope de 18 remuneraciones · Hoja de liquidación por trabajador</div>
+
+  <div class="alert alert-info">📌 <b>Reglas del D.Leg. 892:</b> Obligatorio para empresas que generan rentas de 3ra categoría con <b>más de 20 trabajadores</b> (promedio anual). El fondo se calcula aplicando el % de la actividad sobre la <b>renta anual antes de impuestos</b> y se distribuye: <b>50% en proporción a los días real y efectivamente laborados</b> por cada trabajador y <b>50% en proporción a sus remuneraciones</b>. Tope individual: <b>18 remuneraciones mensuales</b> (el exceso va a FONDOEMPLEO/gobierno regional). Los días de descanso pre y post natal cuentan como laborados (Ley 30792). Pago: dentro de los <b>30 días</b> posteriores al vencimiento de la DJ Anual del Impuesto a la Renta; vencido el plazo y previo requerimiento, genera interés legal laboral. Los trabajadores cesados en el ejercicio también participan proporcionalmente (derecho prescribe a los 4 años).</div>
+
+  <div class="card">
+    <div class="card-title">⚙️ Datos del Ejercicio</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Ejercicio (año) *</label><select id="uti-anio"></select></div>
+      <div class="form-group"><label>Actividad de la empresa (% legal) *</label>
+        <select id="uti-actividad">
+          <option value="10">Pesquera — 10%</option>
+          <option value="10">Telecomunicaciones — 10%</option>
+          <option value="10">Industrial — 10%</option>
+          <option value="8">Minera — 8%</option>
+          <option value="8">Comercio al por mayor/menor y restaurantes — 8%</option>
+          <option value="5" selected>Otras actividades — 5%</option>
+        </select></div>
+      <div class="form-group"><label>Renta anual antes de impuestos S/ *<br><span style="font-weight:400;color:#888;font-size:10.5px;">Renta neta imponible (casilla 110 DJ Anual, luego de compensar pérdidas)</span></label>
+        <input type="number" id="uti-renta" step="0.01" min="0"></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="calcularUtilidades()">🧮 Calcular Distribución</button>
+      <button class="btn btn-success" onclick="guardarUtilidades()">💾 Guardar Cálculo</button>
+    </div>
+    <div id="uti-alerta-trabajadores" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Distribución por Trabajador</div>
+    <div class="page-sub" style="margin:-4px 0 10px;">Los <b>días laborados</b> se precargan desde la Hoja de Asistencia (incluye pre/postnatal) y las <b>remuneraciones anuales</b> desde las planillas guardadas del ejercicio — ambos son editables si su registro está incompleto. El <b>sueldo al cierre</b> define el tope de 18 remuneraciones.</div>
+    <div id="uti-tabla"></div>
+  </div>
+</div>
+
+<div class="page" id="page-prestamos">
+  <div class="page-title">💵 Préstamos y Adelantos con Cronograma</div>
+  <div class="page-sub">Cronograma de cuotas con descuento automático en la planilla del mes · Documento de compromiso imprimible</div>
+
+  <div class="alert alert-info">📌 Al registrar un préstamo o adelanto, el sistema genera el <b>cronograma de cuotas mensuales</b> y las descuenta <b>automáticamente</b> en la planilla y boleta de cada período (aparece como "Cuota Préstamo/Adelanto"). Al guardar la planilla del mes, la cuota se marca como <b>descontada</b>. Recuerde el criterio prudente usado por los sistemas de planilla: el descuento mensual no debería exceder un porcentaje razonable de la remuneración para no afectar la subsistencia del trabajador.</div>
+
+  <div class="card">
+    <div class="card-title">📝 Registrar Préstamo o Adelanto</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Trabajador *</label><select id="pre-trabajador" onchange="_prePrevisualizar()"></select></div>
+      <div class="form-group"><label>Tipo *</label>
+        <select id="pre-tipo"><option value="prestamo">Préstamo</option><option value="adelanto">Adelanto de sueldo</option></select></div>
+      <div class="form-group"><label>Monto total S/ *</label><input type="number" id="pre-monto" step="0.01" min="0" oninput="_prePrevisualizar()"></div>
+      <div class="form-group"><label>N° de cuotas *</label><input type="number" id="pre-cuotas" min="1" max="60" value="1" oninput="_prePrevisualizar()"></div>
+      <div class="form-group"><label>Fecha de entrega del dinero *</label><input type="date" id="pre-fecha"></div>
+      <div class="form-group"><label>Primera cuota — Mes *</label><select id="pre-mes1"></select></div>
+      <div class="form-group"><label>Primera cuota — Año *</label><select id="pre-anio1"></select></div>
+      <div class="form-group"><label>Motivo / Observación</label><input type="text" id="pre-motivo" placeholder="Opcional"></div>
+    </div>
+    <input type="hidden" id="pre-id">
+    <div id="pre-preview" style="margin:8px 0;"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="guardarPrestamo()">💾 Guardar y Generar Cronograma</button>
+      <button class="btn btn-outline" onclick="limpiarFormPrestamo()">Limpiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Préstamos y Adelantos Registrados</div>
+    <div id="tabla-prestamos"></div>
+  </div>
+</div>
+
 <div class="page" id="page-subsidios">
   <div class="page-title">🏥 Subsidios EsSalud — Descansos Médicos, Maternidad y Lactancia</div>
   <div class="page-sub">Ley 26790 y su reglamento · CITT · Reembolso vía plataforma VIVA · Normativa vigente 2026</div>
@@ -3285,6 +3409,14 @@ function _doLogout(){
     <div class="table-wrap"><table><thead><tr><th>Trabajador</th><th>Cargo</th><th>Enlace de Consulta</th><th>Acciones</th></tr></thead><tbody id="tbody-consultacloud"></tbody></table></div>
   </div>
   <div class="card">
+    <div class="card-title">📬 Constancias de Entrega de Boleta (acuses de recibo)</div>
+    <div class="alert alert-info" style="font-size:11.5px;">📌 La boleta de pago electrónica está permitida (D.S. 009-2011-TR), pero requiere poder acreditar que el trabajador la recibió. Cada vez que un trabajador <b>abre su boleta</b> desde su enlace de Consulta Cloud, el sistema registra automáticamente un acuse "visto el [fecha y hora]" en la nube. Aquí puede traer esos acuses e imprimir la <b>constancia de entrega</b> de cada boleta como sustento.</div>
+    <div class="btn-group" style="margin-bottom:10px;">
+      <button class="btn btn-primary" onclick="traerAcusesDesdeNube()">🔄 Traer constancias de la nube</button>
+    </div>
+    <div id="tabla-acuses"></div>
+  </div>
+  <div class="card">
     <div class="card-title">⚙️ ¿Cómo funciona?</div>
     <div style="font-size:13px;line-height:1.7;color:#444;">
       1. Haga clic en <b>"📋 Copiar enlace"</b> junto al nombre del trabajador.<br>
@@ -3441,7 +3573,8 @@ function _doLogout(){
         </div>
         <div class="card">
           <div class="card-title">📁 Documentos del Legajo</div>
-          <div class="table-wrap"><table><thead><tr><th>Documento</th><th>Fecha</th><th>Archivo</th><th>Acción</th></tr></thead><tbody id="leg-tbody-documentos"></tbody></table></div>
+          <div id="leg-checklist" style="margin-bottom:12px;"></div>
+          <div class="table-wrap"><table><thead><tr><th>Documento</th><th>Fecha</th><th>Vence</th><th>Archivo</th><th>Acción</th></tr></thead><tbody id="leg-tbody-documentos"></tbody></table></div>
           <div class="page-sub" style="margin-top:8px;">Para agregar nuevos documentos, edite al trabajador desde "Trabajadores" → pestaña "Legajo Digital".</div>
         </div>
         <div class="card">
@@ -4116,6 +4249,8 @@ document.addEventListener('DOMContentLoaded', function() {
               </datalist>
             </div>
             <div class="form-group"><label>Fecha del Documento</label><input type="date" id="leg-fecha"></div>
+            <div class="form-group"><label>Fecha de Vencimiento <span style="font-weight:400;color:#888;">(si aplica)</span></label><input type="date" id="leg-vence">
+              <span style="font-size:10.5px;color:#888;">Ej.: el Examen Médico Ocupacional vence cada 2 años (Ley 29783); antecedentes suelen valer 3 meses.</span></div>
           </div>
           <div class="file-drop" id="leg-pdf-drop" onclick="document.getElementById('leg-file').click()" style="margin-top:10px;">📄 Clic para subir documento (PDF o imagen, máx. 5MB)</div>
           <input type="file" id="leg-file" accept="application/pdf,image/*" style="display:none" onchange="_legSubirArchivo(event)">
@@ -4125,7 +4260,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div class="table-wrap" style="margin-top:14px;">
           <table>
-            <thead><tr><th>Documento</th><th>Fecha</th><th>Archivo</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Documento</th><th>Fecha</th><th>Vence</th><th>Archivo</th><th>Acciones</th></tr></thead>
             <tbody id="tbody-legajo"></tbody>
           </table>
         </div>
@@ -4234,6 +4369,14 @@ function _initDB(data){
   // Subsidios EsSalud: descansos médicos/maternidad y registro de lactancia
   if(!DB.subsidios)DB.subsidios=[];
   if(!DB.lactancias)DB.lactancias=[];
+  // Préstamos y adelantos con cronograma de cuotas
+  if(!DB.prestamos)DB.prestamos=[];
+  // Participación de utilidades (D.Leg. 892), un registro por empresa+ejercicio
+  if(!DB.utilidades)DB.utilidades=[];
+  // Acuses de recibo de boletas (constancia de entrega electrónica)
+  if(!DB.acusesBoleta)DB.acusesBoleta=[];
+  // Retenciones judiciales / pensión de alimentos por mandato judicial
+  if(!DB.retJudiciales)DB.retJudiciales=[];
   if(!DB.contratos)DB.contratos=[];
   if(!DB.vacaciones)DB.vacaciones=[];
   if(!DB.cts)DB.cts=[];
@@ -4461,11 +4604,13 @@ async function _subirAFirestore(){
     // Firestore tiene límite de 1MB por doc.
     // Separamos logos (base64 grandes) de los datos principales.
     const payload = JSON.parse(JSON.stringify(DB));
-    // Quitamos logos y la firma escaneada del payload para evitar superar el
-    // límite (se guardan solo local). La firma es una imagen que fácilmente
-    // pesa cientos de KB en base64 — con ella dentro, TODAS las subidas
-    // fallaban en silencio y la nube quedaba congelada en datos viejos.
-    if(payload.empresas) payload.empresas.forEach(e=>{ delete e.logo; delete e.firma; });
+    // Los logos (base64 grandes) siguen quedando solo en local. La firma SÍ
+    // viaja cuando es pequeña — las subidas nuevas se comprimen a ~40-80 KB —
+    // para que aparezca también en la boleta que ve el trabajador desde su
+    // enlace. Solo se excluye una firma "legada" sin comprimir (>250 KB),
+    // que fue la causa original de las subidas fallidas por el límite de
+    // 1 MB por documento de Firestore.
+    if(payload.empresas) payload.empresas.forEach(e=>{ delete e.logo; if(e.firma && e.firma.length>250000) delete e.firma; });
     if(payload.trabajadores) payload.trabajadores.forEach(t=>{ delete t.foto; });
     payload._ts = Date.now();
     await _db.collection('planilla').doc(FB_DOC).set(payload);
@@ -4987,9 +5132,12 @@ function irPagina(id){
     rentaquinta:()=>{poblarSelectorRentaQuinta();poblarSelect('q5cert-trabajador');_sincronizarRqUitDesdeConfig();renderRentaQuinta();},
     honorarios:inicializarModuloHonorarios,
     subsidios:inicializarModuloSubsidios,
+    prestamos:inicializarModuloPrestamos,
+    utilidades:inicializarModuloUtilidades,
+    retjudiciales:inicializarModuloRetJudiciales,
     plame:()=>{},afpnet:()=>{},
     reportes:renderReporte,
-    consultacloud:renderListaConsultaCloud,
+    consultacloud:()=>{renderListaConsultaCloud();renderTablaAcuses();},
     notificaciones:renderListaNotificaciones,
     analitico:_anPoblarSelectsMes,
     pagobancario:()=>{_pbPoblarSelectMes();_pbActualizarOpcionesPeriodo();},
@@ -5098,11 +5246,12 @@ function cargarFormEmpresa(){
   document.getElementById('e-digito').value=e.digitoRuc||'0';
   document.getElementById('e-regimen-trib').value=e.regimenTrib||'general';
   const imgLogo=document.getElementById('logo-preview');
+  const wrapLogo=document.getElementById('logo-preview-wrap');
   const txtLogo=document.getElementById('logo-txt');
   if(e.logo){
-    imgLogo.src=_resolverImagen(e.logo);imgLogo.style.display='block';txtLogo.textContent='✅ Logo cargado';
+    imgLogo.src=_resolverImagen(e.logo);wrapLogo.style.display='flex';txtLogo.textContent='✅ Logo cargado';
   } else {
-    imgLogo.src='';imgLogo.style.display='none';txtLogo.textContent='🖼️ Clic para subir logo (PNG/JPG recomendado)';
+    imgLogo.src='';wrapLogo.style.display='none';txtLogo.textContent='🖼️ Clic para subir logo (PNG/JPG recomendado)';
   }
   // Cargar firma del empleador
   const imgFirma=document.getElementById('firma-preview');
@@ -5131,7 +5280,8 @@ function subirLogo(ev){
   const file=ev.target.files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=function(e){
-    const img=document.getElementById('logo-preview');img.src=e.target.result;img.style.display='block';
+    const img=document.getElementById('logo-preview');img.src=e.target.result;
+    document.getElementById('logo-preview-wrap').style.display='flex';
     const emp=getEmpresa();
     emp.logo=e.target.result;document.getElementById('logo-txt').textContent='✅ '+file.name;
     // Además del logo de alta calidad (guardado solo localmente en este
@@ -5148,27 +5298,159 @@ function subirLogo(ev){
   };reader.readAsDataURL(file);
 }
 
+// ══════════════════════════════════════════════════════════════
+// PROCESADOR AUTOMÁTICO DE FIRMAS
+// Toda firma subida (escaneo, foto de celular, cualquier tamaño/calidad)
+// pasa por el mismo tratamiento profesional, en este orden:
+//  1. Normalización del "blanco del papel": se estima la luminosidad real
+//     del fondo (percentil 95) y se re-escala — así una foto con papel
+//     grisáceo o mal iluminada se corrige antes de aplicar los umbrales.
+//  2. Recorte automático del contenido (elimina bordes de papel sobrantes).
+//  3. Escalado de alta calidad a 600px de ancho (amplía hasta 2× si la
+//     imagen es pequeña; nunca más, para no inventar píxeles borrosos).
+//  4. Limpieza del fondo: todo lo casi-blanco pasa a blanco puro.
+//  5. Refuerzo del trazo: contraste suave sobre la tinta.
+//  6. Exporta JPEG 90% (~40-90 KB), tamaño seguro para Firestore.
+// ══════════════════════════════════════════════════════════════
+function _procesarFirmaAutomatica(base64Original){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        // Fuente de trabajo (limitada a 1400px para que el análisis por
+        // píxel sea rápido incluso con fotos de celular de 4000px).
+        const escFuente = Math.min(1, 1400/Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width*escFuente));
+        c.height = Math.max(1, Math.round(img.height*escFuente));
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const W=c.width, H=c.height;
+        const px = ctx.getImageData(0,0,W,H).data;
+
+        // 1) Blanco del papel = percentil 95 de luminancia (muestreado)
+        const lums=[];
+        for(let i=0;i<px.length;i+=4*7){ lums.push(0.299*px[i]+0.587*px[i+1]+0.114*px[i+2]); }
+        lums.sort((a,b)=>a-b);
+        const blancoPapel = Math.max(140, lums[Math.floor(lums.length*0.95)]||255);
+        const gan = 255/blancoPapel;
+
+        // 2) Recorte automático del contenido (lum normalizada < 235)
+        let x1=W, y1=H, x2=-1, y2=-1;
+        for(let y=0;y<H;y++){
+          for(let x=0;x<W;x++){
+            const i=(y*W+x)*4;
+            const lum=(0.299*px[i]+0.587*px[i+1]+0.114*px[i+2])*gan;
+            if(lum<235){ if(x<x1)x1=x; if(x>x2)x2=x; if(y<y1)y1=y; if(y>y2)y2=y; }
+          }
+        }
+        if(x2<=x1 || y2<=y1){ x1=0; y1=0; x2=W-1; y2=H-1; } // imagen vacía: no recortar
+        const pad=Math.round(Math.max(W,H)*0.02)+4;
+        x1=Math.max(0,x1-pad); y1=Math.max(0,y1-pad);
+        x2=Math.min(W-1,x2+pad); y2=Math.min(H-1,y2+pad);
+        const cw=x2-x1+1, ch=y2-y1+1;
+
+        // 3) Escalado de calidad: hasta 600px de ancho, ampliando máx. 2×
+        const destW=Math.round(Math.min(600, cw*2, Math.max(cw, 300)));
+        const esc=destW/cw;
+        const out=document.createElement('canvas');
+        out.width=Math.max(1,Math.round(cw*esc));
+        out.height=Math.max(1,Math.round(ch*esc));
+        const octx=out.getContext('2d');
+        octx.imageSmoothingEnabled=true; octx.imageSmoothingQuality='high';
+        octx.fillStyle='#ffffff'; octx.fillRect(0,0,out.width,out.height);
+        octx.drawImage(c, x1,y1,cw,ch, 0,0,out.width,out.height);
+
+        // 4) y 5) Limpieza de fondo + refuerzo del trazo
+        const d2=octx.getImageData(0,0,out.width,out.height);
+        const p2=d2.data, F=1.18; // contraste suave
+        for(let i=0;i<p2.length;i+=4){
+          let r=Math.min(255,p2[i]*gan), g=Math.min(255,p2[i+1]*gan), b=Math.min(255,p2[i+2]*gan);
+          const lum=0.299*r+0.587*g+0.114*b;
+          if(lum>215){ r=255; g=255; b=255; }
+          else {
+            r=Math.max(0,Math.min(255,128+(r-128)*F));
+            g=Math.max(0,Math.min(255,128+(g-128)*F));
+            b=Math.max(0,Math.min(255,128+(b-128)*F));
+          }
+          p2[i]=r; p2[i+1]=g; p2[i+2]=b; p2[i+3]=255;
+        }
+        octx.putImageData(d2,0,0);
+        resolve(out.toDataURL('image/jpeg', 0.9));
+      }catch(e){ reject(e); }
+    };
+    img.onerror = reject;
+    img.src = base64Original;
+  });
+}
+
 function subirFirmaEmpleador(ev){
   const file=ev.target.files[0]; if(!file) return;
   const reader=new FileReader();
   reader.onload=function(e){
     const emp=getEmpresa();
-    // Comprimir firma para que no ocupe demasiado en Firestore
-    _comprimirImagenParaFirestore(e.target.result).then(comprimida=>{
-      emp.firma = comprimida;
+    // Toda firma pasa por el procesador automático (recorte, limpieza,
+    // escalado). Si algo falla (imagen atípica), cae al compresor simple,
+    // y en último caso guarda el archivo tal cual.
+    _procesarFirmaAutomatica(e.target.result).then(procesada=>{
+      emp.firma = procesada;
       guardarDB();
       const imgFirma=document.getElementById('firma-preview');
       const wrapFirma=document.getElementById('firma-preview-wrap');
-      imgFirma.src=comprimida; wrapFirma.style.display='flex';
-      document.getElementById('firma-txt').textContent='✅ '+file.name;
+      imgFirma.src=procesada; wrapFirma.style.display='flex';
+      document.getElementById('firma-txt').textContent='✅ '+file.name+' — procesada y optimizada automáticamente';
     }).catch(()=>{
-      emp.firma = e.target.result;
-      guardarDB();
-      document.getElementById('firma-preview').src=e.target.result;
-      document.getElementById('firma-preview-wrap').style.display='flex';
-      document.getElementById('firma-txt').textContent='✅ '+file.name;
+      _comprimirFirmaParaFirestore(e.target.result).then(comprimida=>{
+        emp.firma = comprimida;
+        guardarDB();
+        document.getElementById('firma-preview').src=comprimida;
+        document.getElementById('firma-preview-wrap').style.display='flex';
+        document.getElementById('firma-txt').textContent='✅ '+file.name;
+      }).catch(()=>{
+        emp.firma = e.target.result;
+        guardarDB();
+        document.getElementById('firma-preview').src=e.target.result;
+        document.getElementById('firma-preview-wrap').style.display='flex';
+        document.getElementById('firma-txt').textContent='✅ '+file.name;
+      });
     });
   };reader.readAsDataURL(file);
+}
+
+// Compresor de firmas: conserva más resolución y calidad que el de logos.
+function _comprimirFirmaParaFirestore(base64Original){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const ANCHO_MAX = 600;
+      const escala = Math.min(1, ANCHO_MAX / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = reject;
+    img.src = base64Original;
+  });
+}
+
+function eliminarLogoEmpresa(){
+  const emp=getEmpresa();
+  emp.logo='';
+  emp.logoFirestore='';
+  guardarDB();
+  document.getElementById('logo-preview').src='';
+  document.getElementById('logo-preview-wrap').style.display='none';
+  document.getElementById('logo-txt').textContent='🖼️ Clic para subir logo (PNG/JPG recomendado)';
+  document.getElementById('logo-file').value='';
 }
 
 function eliminarFirmaEmpleador(){
@@ -5177,7 +5459,7 @@ function eliminarFirmaEmpleador(){
   guardarDB();
   document.getElementById('firma-preview').src='';
   document.getElementById('firma-preview-wrap').style.display='none';
-  document.getElementById('firma-txt').textContent='✍️ Clic para subir firma escaneada (PNG/JPG con fondo blanco)';
+  document.getElementById('firma-txt').textContent='✍️ Clic para subir firma (PNG/JPG o foto) — el sistema la recorta, limpia el fondo y optimiza automáticamente';
   document.getElementById('firma-file').value='';
 }
 
@@ -6005,6 +6287,9 @@ function _ccMostrarBoletaDirecta(t, mes, anio){
     return;
   }
   const boletaHtml = htmlBoleta(t,r,ae,mes,anio);
+  // Acuse de recibo: registrar la visualización de esta boleta en la nube
+  // (constancia de entrega electrónica, D.S. 009-2011-TR)
+  _ccRegistrarAcuse(t, {mes:mes, anio:anio});
   // El iframe usa srcdoc, que NO hereda el <style> del documento padre: hay que
   // construir un documento HTML autocontenido con el mismo CSS del sistema
   // (el mismo que usa imprimirBoleta()) para que la boleta se vea EXACTAMENTE
@@ -6054,7 +6339,7 @@ function _ccEnviarBoletaWhatsApp(tId, mes, anio){
   const emp = DB.empresas.find(e=>e.id===t.empresaId) || getEmpresa();
   const mesNom = (typeof MESES !== 'undefined' ? MESES[mes] : '') + ' ' + anio;
   const fmt2 = v => typeof fmt === 'function' ? fmt(v) : parseFloat(v||0).toFixed(2);
-  const totDesc = (r.descPension||0)+(r.descAfpCom||0)+(r.descAfpPrima||0)+(r.renta5||0)+(r.adelanto||0)+(r.otrosDesc||0);
+  const totDesc = (r.descPension||0)+(r.descAfpCom||0)+(r.descAfpPrima||0)+(r.renta5||0)+(r.adelanto||0)+(r.otrosDesc||0)+(r.cuotaPrestamo||0)+(r.retJudicial||0);
   const nombreCompleto = (t.apPat||'')+' '+(t.apMat||'')+', '+(t.nombres||'');
   const urlDescarga = _urlDescargaBoleta(t, mes, anio);
   const bloqueDescarga = urlDescarga ? '📲 *Descargue su boleta aquí:*\n'+urlDescarga+'\n━━━━━━━━━━━━━━━━━━━\n' : '';
@@ -6295,6 +6580,8 @@ function _ccFiltrarBoletas(tId){
 // (que en el celular también permite "Guardar como PDF"), y salto de página
 // entre boletas al imprimir.
 function _ccAbrirDocBoletas(t, listaMeses, titulo){
+  // Acuse de recibo de cada boleta visualizada (constancia de entrega)
+  _ccRegistrarAcuse(t, listaMeses);
   const cssCompleto=document.querySelector('style').textContent;
   let cuerpos='';
   listaMeses.forEach(x=>{
@@ -6336,6 +6623,130 @@ function _ccImprimirRango(tId){
   const rango=_ccMesesEnRango(t); if(!rango) return;
   if(!rango.length){ alert('No hay boletas en ese rango.'); return; }
   _ccAbrirDocBoletas(t, rango, 'Boletas de '+(t.nombres||'')+' — '+rango.length+' período(s)');
+}
+
+// ══════════════════════════════════════════════════════════════
+// CONSTANCIA DE ENTREGA DE BOLETA (ACUSE DE RECIBO ELECTRÓNICO)
+// La boleta electrónica es válida (D.S. 009-2011-TR) pero el empleador debe
+// poder ACREDITAR la puesta a disposición y recepción. Cada vez que el
+// trabajador abre una boleta desde su enlace, el dispositivo registra un
+// acuse "visto el [fecha/hora]" en un documento de Firestore SEPARADO del
+// documento principal de datos — así un dispositivo del trabajador jamás
+// puede modificar la información del administrador, solo agregar acuses.
+// ══════════════════════════════════════════════════════════════
+function _acusesDocRef(){
+  try{
+    const fs = _db || (_fbApp && _fbApp.firestore());
+    if(!fs) return null;
+    return (typeof fs.collection==='function'?fs:_fbApp.firestore()).collection('planilla').doc(FB_DOC+'_acuses');
+  }catch(e){ return null; }
+}
+// Registra el acuse desde el dispositivo del trabajador. Silencioso: si no
+// hay red o Firebase, no interrumpe la visualización de la boleta. Se limita
+// a un acuse por boleta por dispositivo (bandera local) para no acumular
+// cientos de registros por re-aperturas.
+function _ccRegistrarAcuse(t, meses){
+  try{
+    const ref=_acusesDocRef(); if(!ref||!t) return;
+    const lista=Array.isArray(meses)?meses:[meses];
+    const nuevos=[];
+    lista.forEach(x=>{
+      const flag='acuse_'+(t.tokenConsulta||t.id)+'_'+x.mes+'-'+x.anio;
+      try{ if(localStorage.getItem(flag)) return; localStorage.setItem(flag,'1'); }catch(e){}
+      nuevos.push({ tId:t.id, doc:t.doc||'', nombre:((t.apPat||'')+' '+(t.apMat||'')+', '+(t.nombres||'')).trim(),
+        empresaId:t.empresaId||null, mes:parseInt(x.mes), anio:parseInt(x.anio),
+        fecha:new Date().toISOString() });
+    });
+    if(!nuevos.length) return;
+    ref.set({ lista: firebase.firestore.FieldValue.arrayUnion(...nuevos) }, { merge:true }).catch(()=>{});
+  }catch(e){ /* nunca bloquear la vista del trabajador */ }
+}
+
+// ── Lado administrador ─────────────────────────────────────────
+function traerAcusesDesdeNube(){
+  const ref=_acusesDocRef();
+  if(!ref){ alert('Conecte la sincronización con Firebase primero (Configuración → Sincronización).'); return; }
+  const cont=document.getElementById('tabla-acuses');
+  if(cont) cont.innerHTML='<p style="color:#888;font-size:13px;">⏳ Consultando la nube…</p>';
+  ref.get().then(snap=>{
+    const remotos=(snap.exists && snap.data() && snap.data().lista)||[];
+    // Fusionar sin duplicar (mismo trabajador+período+fecha exacta)
+    const claves=new Set((DB.acusesBoleta||[]).map(a=>a.tId+'|'+a.mes+'|'+a.anio+'|'+a.fecha));
+    let nuevos=0;
+    remotos.forEach(a=>{
+      const k=a.tId+'|'+a.mes+'|'+a.anio+'|'+a.fecha;
+      if(!claves.has(k)){ DB.acusesBoleta.push(a); claves.add(k); nuevos++; }
+    });
+    if(nuevos) guardarDB();
+    renderTablaAcuses();
+  }).catch(err=>{
+    if(cont) cont.innerHTML='<p style="color:#c0392b;font-size:13px;">⚠️ No se pudo consultar la nube: '+(err.message||err)+'</p>';
+  });
+}
+function renderTablaAcuses(){
+  const cont=document.getElementById('tabla-acuses'); if(!cont) return;
+  const acuses=(DB.acusesBoleta||[]).filter(a=>!a.empresaId || a.empresaId===getEmpresa().id);
+  if(!acuses.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">Aún no hay acuses registrados. Aparecerán cuando los trabajadores abran sus boletas desde su enlace.</p>'; return; }
+  // Agrupar por trabajador+período: primera visualización y total de vistas
+  const grupos={};
+  acuses.forEach(a=>{
+    const k=a.tId+'|'+a.mes+'|'+a.anio;
+    if(!grupos[k]) grupos[k]={...a, vistas:0, primera:a.fecha};
+    grupos[k].vistas++;
+    if(a.fecha<grupos[k].primera) grupos[k].primera=a.fecha;
+  });
+  const filas=Object.values(grupos).sort((a,b)=>b.primera.localeCompare(a.primera)).map(g=>{
+    const f=new Date(g.primera);
+    const fechaTxt=f.toLocaleDateString('es-PE')+' '+f.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+    return `<tr>
+      <td>${g.nombre||g.tId}${g.doc?'<br><span style="font-size:10px;color:#888;">DNI: '+g.doc+'</span>':''}</td>
+      <td>${MESES[g.mes]} ${g.anio}</td>
+      <td>✅ Visto el ${fechaTxt}</td>
+      <td style="text-align:center;">${g.vistas}</td>
+      <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="imprimirConstanciaEntrega('${g.tId}',${g.mes},${g.anio})">🖨️ Constancia</button></td>
+    </tr>`;
+  }).join('');
+  cont.innerHTML=`<table class="tabla"><thead><tr><th>Trabajador</th><th>Boleta del período</th><th>Primer acuse (visto)</th><th>N° de<br>vistas</th><th></th></tr></thead><tbody>${filas}</tbody></table>`;
+}
+// Constancia imprimible: acredita la puesta a disposición electrónica y la
+// visualización por el trabajador, con fecha y hora del primer acuse.
+function imprimirConstanciaEntrega(tId, mes, anio){
+  const acuses=(DB.acusesBoleta||[]).filter(a=>a.tId===tId && a.mes===mes && a.anio===anio).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(!acuses.length) return;
+  const primero=acuses[0];
+  const t=(DB.trabajadores||[]).find(x=>x.id===tId)||{nombres:primero.nombre,doc:primero.doc};
+  const emp=getEmpresa();
+  const f=new Date(primero.fecha);
+  const fechaTxt=f.toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'});
+  const horaTxt=f.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+  const w=window.open('','_blank');
+  if(!w){ alert('Permita ventanas emergentes para imprimir.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Constancia de Entrega de Boleta</title><style>
+    html,body{margin:0;background:#fff;font-family:Arial,sans-serif;}
+    .doc{max-width:720px;margin:0 auto;padding:46px 40px;font-size:12.5px;color:#111;line-height:1.65;}
+    .doc table{width:100%;border-collapse:collapse;margin:12px 0;}
+    .doc td,.doc th{border:1px solid #bbb;padding:6px 10px;font-size:12px;}
+    .doc th{background:#eef2f7;text-align:left;width:38%;}
+    .noprint{text-align:center;padding:12px;}
+    @media print{ .noprint{display:none;} @page{size:A4 portrait;margin:16mm;} }
+  </style></head><body>
+  <div class="noprint"><button onclick="window.print()" style="background:#1A3A5C;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button></div>
+  <div class="doc">
+    <h2 style="text-align:center;margin:0 0 4px;">CONSTANCIA DE ENTREGA DE BOLETA DE PAGO ELECTRÓNICA</h2>
+    <p style="text-align:center;margin:0 0 18px;color:#555;">D.S. 001-98-TR modificado por D.S. 009-2011-TR — Boleta de pago por medios electrónicos</p>
+    <table>
+      <tr><th>Empleador</th><td>${emp.razon||'—'} — RUC: ${emp.ruc||'—'}</td></tr>
+      <tr><th>Trabajador(a)</th><td>${(t.apPat||'')} ${(t.apMat||'')}${t.apPat?', ':''}${t.nombres||primero.nombre||'—'} — ${t.tipoDoc||'DNI'}: ${t.doc||primero.doc||'—'}</td></tr>
+      <tr><th>Boleta del período</th><td>${MESES[mes]} ${anio}</td></tr>
+      <tr><th>Medio de entrega</th><td>Portal electrónico de consulta del trabajador (enlace personal de acceso individual)</td></tr>
+      <tr><th>Fecha y hora de visualización</th><td><b>${fechaTxt}, a las ${horaTxt} h</b> (primer acceso registrado; total de visualizaciones: ${acuses.length})</td></tr>
+    </table>
+    <p style="text-align:justify;">Se deja constancia de que la boleta de pago del período indicado fue puesta a disposición del (de la) trabajador(a) a través del portal electrónico de consulta, y que el (la) trabajador(a) <b>accedió y visualizó dicha boleta</b> en la fecha y hora arriba señaladas, quedando dicho acceso registrado automáticamente por el sistema. Conforme al D.S. 009-2011-TR, la entrega de la boleta de pago por medios electrónicos sustituye a la entrega física y a la firma de recepción, siempre que el empleador pueda acreditar su recepción — acreditación que se sustenta en el presente registro.</p>
+    <div style="margin-top:80px;text-align:center;">
+      <div style="display:inline-block;min-width:280px;border-top:1px solid #666;padding-top:6px;"><b>${(emp.razon||'').toUpperCase()}</b><br><span style="font-size:11px;">RUC: ${emp.ruc||'—'} — Empleador</span></div>
+    </div>
+  </div></body></html>`);
+  w.document.close();
 }
 
 function _ccHtmlVacaciones(t){
@@ -6544,8 +6955,10 @@ function _legSubirArchivo(ev){
 function agregarDocumentoLegajo(){
   const nombre = document.getElementById('leg-nombre').value.trim();
   const fecha = document.getElementById('leg-fecha').value;
+  const vence = document.getElementById('leg-vence') ? document.getElementById('leg-vence').value : '';
   if(!nombre){ alert('Ingrese el nombre o categoría del documento.'); return; }
   if(!window._legArchivoPendiente){ alert('Suba el archivo (PDF o imagen) del documento.'); return; }
+  if(vence && fecha && vence<fecha){ alert('La fecha de vencimiento no puede ser anterior a la fecha del documento.'); return; }
 
   const id = 'legdoc_'+Date.now();
   const referencia = 'legajo_'+id;
@@ -6555,7 +6968,7 @@ function agregarDocumentoLegajo(){
   if(window.indexedDB){ _imgDBSet(referencia, window._legArchivoPendiente.base64).catch(e=>console.warn('IndexedDB legajo:',e)); }
 
   window._legTemp.push({
-    id, nombre, fecha, referencia,
+    id, nombre, fecha, vence, referencia,
     tipoArchivo: window._legArchivoPendiente.tipoArchivo,
     nombreArchivo: window._legArchivoPendiente.nombreArchivo
   });
@@ -6564,6 +6977,7 @@ function agregarDocumentoLegajo(){
   // Limpiar formulario para el siguiente documento
   document.getElementById('leg-nombre').value = '';
   document.getElementById('leg-fecha').value = '';
+  if(document.getElementById('leg-vence')) document.getElementById('leg-vence').value = '';
   document.getElementById('leg-pdf-drop').textContent = '📄 Clic para subir documento (PDF o imagen, máx. 5MB)';
   document.getElementById('leg-pdf-drop').classList.remove('has-file');
   document.getElementById('leg-file').value = '';
@@ -6588,18 +7002,31 @@ function verDocumentoLegajo(referencia){
   }
 }
 
+// Estado de vencimiento de un documento del legajo: vencido, por vencer
+// (30 días o menos) o vigente. Devuelve el HTML de la etiqueta.
+function _legEstadoVencimiento(d){
+  if(!d.vence) return '—';
+  const hoy=new Date().toISOString().split('T')[0];
+  const limite30=new Date(); limite30.setDate(limite30.getDate()+30);
+  const en30=limite30.toISOString().split('T')[0];
+  if(d.vence<hoy) return `<span style="color:#c0392b;font-weight:700;">⛔ Vencido ${_fechaDDMMAAAACorta(d.vence)}</span>`;
+  if(d.vence<=en30) return `<span style="color:#c77700;font-weight:700;">⚠️ Vence ${_fechaDDMMAAAACorta(d.vence)}</span>`;
+  return `<span style="color:#0a7d43;">✅ ${_fechaDDMMAAAACorta(d.vence)}</span>`;
+}
+
 function renderTablaLegajo(){
   const tbody = document.getElementById('tbody-legajo');
   if(!tbody) return;
   const lista = window._legTemp||[];
   if(!lista.length){
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:14px">Sin documentos en el legajo. Use el formulario de arriba para agregar.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:14px">Sin documentos en el legajo. Use el formulario de arriba para agregar.</td></tr>';
     return;
   }
   tbody.innerHTML = lista.map(d=>`
     <tr>
       <td><b>${d.nombre}</b></td>
       <td>${d.fecha ? _fechaDDMMAAAACorta(d.fecha) : '—'}</td>
+      <td>${_legEstadoVencimiento(d)}</td>
       <td>${d.nombreArchivo||'—'}</td>
       <td>
         <button class="btn btn-sm btn-outline" onclick="verDocumentoLegajo('${d.referencia}')">👁️ Ver</button>
@@ -6694,9 +7121,41 @@ function renderPanelLegajoDigital(t){
     : '<p style="color:#888;text-align:center;padding:10px 0;">Sin contrato registrado. Puede agregarlo desde el módulo "Contratos".</p>';
 
   const docs = t.legajo||[];
+  // ── Checklist de documentos esenciales del legajo ──
+  // Marca cuáles de los documentos básicos de un legajo formal ya están
+  // subidos (comparación flexible por palabras clave del nombre) y resalta
+  // los vencidos. El contrato se verifica contra el módulo "Contratos".
+  const chkEl = document.getElementById('leg-checklist');
+  if(chkEl){
+    const esenciales = [
+      {nombre:'Copia de DNI', claves:['dni']},
+      {nombre:'Contrato firmado', claves:['contrato'], moduloContratos:true},
+      {nombre:'Examen Médico Ocupacional', claves:['médico','medico','emo']},
+      {nombre:'Antecedentes (policiales/penales)', claves:['antecedente']},
+      {nombre:'Declaración Jurada de Datos', claves:['declaraci']},
+      {nombre:'Currículum Vitae', claves:['curr','cv']}
+    ];
+    const items = esenciales.map(e=>{
+      let doc = docs.find(d=>e.claves.some(k=>(d.nombre||'').toLowerCase().includes(k)));
+      let ok = !!doc;
+      // El contrato también cuenta si está registrado en el módulo Contratos
+      if(!ok && e.moduloContratos) ok = (DB.contratos||[]).some(c=>c.tId===t.id);
+      const hoy = new Date().toISOString().split('T')[0];
+      const vencido = doc && doc.vence && doc.vence<hoy;
+      const etiqueta = vencido ? '<span style="color:#c0392b;">⛔ vencido</span>' : (ok?'✅':'❌');
+      return `<span style="display:inline-flex;align-items:center;gap:5px;background:${vencido?'#fdeceb':ok?'#eaf7f0':'#f6f7f9'};border:1px solid ${vencido?'#f2c7c3':ok?'#c5e8d4':'#e2e5ea'};border-radius:16px;padding:4px 12px;font-size:12px;">${etiqueta} ${e.nombre}</span>`;
+    }).join(' ');
+    const completos = esenciales.filter(e=>{
+      const doc = docs.find(d=>e.claves.some(k=>(d.nombre||'').toLowerCase().includes(k)));
+      if(doc) return !(doc.vence && doc.vence<new Date().toISOString().split('T')[0]);
+      return e.moduloContratos && (DB.contratos||[]).some(c=>c.tId===t.id);
+    }).length;
+    chkEl.innerHTML = `<div style="font-size:12.5px;font-weight:700;color:var(--azul);margin-bottom:6px;">📋 Checklist del legajo — ${completos} de ${esenciales.length} documentos esenciales al día</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${items}</div>`;
+  }
   document.getElementById('leg-tbody-documentos').innerHTML = docs.length
-    ? docs.map(d=>`<tr><td><b>${d.nombre}</b></td><td>${d.fecha?_fechaDDMMAAAACorta(d.fecha):'—'}</td><td>${d.nombreArchivo||'—'}</td><td><button class="btn btn-sm btn-outline" onclick="verDocumentoLegajo('${d.referencia}')">👁️ Ver</button></td></tr>`).join('')
-    : '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:14px">Sin documentos adicionales en el legajo.</td></tr>';
+    ? docs.map(d=>`<tr><td><b>${d.nombre}</b></td><td>${d.fecha?_fechaDDMMAAAACorta(d.fecha):'—'}</td><td>${_legEstadoVencimiento(d)}</td><td>${d.nombreArchivo||'—'}</td><td><button class="btn btn-sm btn-outline" onclick="verDocumentoLegajo('${d.referencia}')">👁️ Ver</button></td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:14px">Sin documentos adicionales en el legajo.</td></tr>';
 
   const boletasTrab = (DB.planillas||[]).filter(p=>p.tId===t.id).sort((a,b)=> b.anio-a.anio || b.mes-a.mes).slice(0,12);
   document.getElementById('leg-tbody-boletas').innerHTML = boletasTrab.length
@@ -6755,6 +7214,16 @@ function calcNeto(t,diasTrab,hext25,hext35,otros,adelanto,faltas,tardanza,otrosD
   const otrosIngr=parseFloat(otros)||0;
   const adel=parseFloat(adelanto)||0;
   const otrDesc=parseFloat(otrosDesc)||0;
+  // Cuota del mes según cronogramas de préstamos/adelantos activos del
+  // trabajador (módulo "Préstamos y Adelantos"). Se descuenta automáticamente
+  // en la planilla del período, como hacen los sistemas de planilla
+  // profesionales, sin necesidad de digitarla a mano cada mes.
+  const cuotaPrestamo = (typeof _cuotaPrestamosMes==='function' && mesP && anioP) ? _cuotaPrestamosMes(t.id, parseInt(mesP), parseInt(anioP)) : 0;
+  // Retención judicial / pensión de alimentos (módulo "Retenciones
+  // Judiciales"): se calcula sobre la remuneración LUEGO de los descuentos de
+  // ley (AFP/ONP y renta de 5ta), que es la base que ordenan los juzgados, y
+  // se aplica automáticamente cada mes mientras el mandato esté vigente.
+  let retJudicial = 0;
 
   const conceptos = getConceptosTrabajador(t,mesP,anioP);
   const tieneConceptos = conceptos && conceptos.length>0;
@@ -6837,10 +7306,14 @@ function calcNeto(t,diasTrab,hext25,hext35,otros,adelanto,faltas,tardanza,otrosD
   const descConceptosManual = conceptosDescuento.reduce((s,c)=>s+(parseFloat(c.importe)||0),0);
   const aporteConceptosManual = conceptosAporte.reduce((s,c)=>s+(parseFloat(c.importe)||0),0);
 
-  const totDesc = descPension+descAfpCom+descAfpPrima+renta5+adel+otrDesc+descConceptosManual;
+  if(typeof _retencionJudicialMes==='function' && mesP && anioP){
+    retJudicial = _retencionJudicialMes(t.id, parseInt(mesP), parseInt(anioP),
+      totalIngr - descPension - descAfpCom - descAfpPrima - renta5);
+  }
+  const totDesc = descPension+descAfpCom+descAfpPrima+renta5+adel+otrDesc+descConceptosManual+cuotaPrestamo+retJudicial;
   const neto=Math.max(0,totalIngr-totDesc);
   return{sueldo,sueldoProporcion,remBasicaProporcion,asigFam,horas25,horas35,otrosIngr,descFaltas,descTardanza,totalIngr,totalIngrPension,
-    descPension,descAfpCom,descAfpPrima,renta5,adelanto:adel,otrosDesc:otrDesc,
+    descPension,descAfpCom,descAfpPrima,renta5,adelanto:adel,otrosDesc:otrDesc,cuotaPrestamo,retJudicial,
     descConceptosManual,aporteConceptosManual,conceptosIngreso,conceptosDescuento,conceptosAporte,tieneConceptos,
     neto};
 }
@@ -6871,6 +7344,39 @@ function calcAportesEmpleador(t,totalIngr,aporteConceptosManual){
   const otrosAportes=parseFloat(aporteConceptosManual)||0;
   return{essalud,sis,sctrP,svlP,otrosAportes,total:essalud+sis+sctrP+svlP+otrosAportes};
 }
+// ══════════════════════════════════════════════════════════════
+// CONEXIÓN ASISTENCIA → PLANILLA
+// Llena automáticamente el Cálculo Individual con los totales del mes de la
+// Hoja de Asistencia del trabajador: horas extras 25%/35%, faltas (faltas
+// injustificadas + permisos sin goce, ambos días no pagados) y minutos de
+// tardanza. Los días trabajados se dejan en la base 30, porque el descuento
+// de días no pagados ya se aplica por el campo "faltas" — llenarlos dos
+// veces duplicaría el descuento.
+// ══════════════════════════════════════════════════════════════
+function traerDesdeAsistencia(){
+  const t=getTrabajadoresActuales().find(x=>x.id===document.getElementById('calc-trabajador').value);
+  if(!t){ alert('Seleccione un trabajador.'); return; }
+  const mes=parseInt(document.getElementById('calc-mes').value)||(window._periodoGlobal?window._periodoGlobal.mes:new Date().getMonth()+1);
+  const anio=parseInt(document.getElementById('calc-anio').value)||(window._periodoGlobal?window._periodoGlobal.anio:new Date().getFullYear());
+  const r=_calcResumenAsistencia(t,mes,anio);
+  document.getElementById('calc-hext25').value=r.he25||0;
+  document.getElementById('calc-hext35').value=r.he35||0;
+  document.getElementById('calc-faltas').value=(r.F||0)+(r.PSG||0);
+  document.getElementById('calc-tardanza').value=r.minutosTardanza||0;
+  const info=document.getElementById('calc-asis-info');
+  if(info){
+    const partes=[];
+    if(r.he25) partes.push(`${r.he25} h.e. 25%`);
+    if(r.he35) partes.push(`${r.he35} h.e. 35%`);
+    if(r.F) partes.push(`${r.F} falta(s)`);
+    if(r.PSG) partes.push(`${r.PSG} día(s) sin goce`);
+    if(r.minutosTardanza) partes.push(`${r.minutosTardanza} min. tardanza`);
+    if(r.dmSubsidiado) partes.push(`${r.dmSubsidiado} día(s) subsidiados EsSalud (registre el descanso en el módulo Subsidios)`);
+    info.innerHTML=`<div style="background:#eaf7f0;border:1px solid #c5e8d4;border-radius:8px;padding:8px 12px;font-size:12.5px;">📥 Traído de la Hoja de Asistencia de <b>${MESES[mes]} ${anio}</b>: ${partes.length?partes.join(' · '):'sin incidencias — mes completo laborado'}.</div>`;
+  }
+  recalcular();
+}
+
 function recalcular(){
   const tId=document.getElementById('calc-trabajador').value;
   const t=DB.trabajadores.find(x=>x.id===tId);
@@ -6966,7 +7472,7 @@ function renderCalculo(t,r,ae){
   }
 
   // ── DESCUENTOS ──
-  const totDesc=r.descPension+r.descAfpCom+r.descAfpPrima+r.renta5+r.adelanto+r.otrosDesc+r.descConceptosManual;
+  const totDesc=r.descPension+r.descAfpCom+r.descAfpPrima+r.renta5+r.adelanto+r.otrosDesc+r.descConceptosManual+(r.cuotaPrestamo||0)+(r.retJudicial||0);
   document.getElementById('plan-descuentos').innerHTML=
     (t.pension==='afp'?pRow('Aporte AFP 10%','- S/ '+fmt(r.descPension),'descuento'):'')+
     (t.pension==='afp'?pRow('Comisión '+nAfp+' ('+pctCom+'%)','- S/ '+fmt(r.descAfpCom),'descuento'):'')+
@@ -6974,6 +7480,8 @@ function renderCalculo(t,r,ae){
     (t.pension==='onp'?pRow('ONP 13%','- S/ '+fmt(r.descPension),'descuento'):'')+
     (r.renta5>0?pRow('Retención Renta 5ta Cat.','- S/ '+fmt(r.renta5),'descuento'):'')+
     (r.adelanto>0?pRow('Adelanto de Sueldo','- S/ '+fmt(r.adelanto),'descuento'):'')+
+    ((r.cuotaPrestamo||0)>0?pRow('Cuota Préstamo/Adelanto (cronograma)','- S/ '+fmt(r.cuotaPrestamo),'descuento'):'')+
+    ((r.retJudicial||0)>0?pRow('Retención Judicial / Pensión de Alimentos','- S/ '+fmt(r.retJudicial),'descuento'):'')+
     (r.otrosDesc>0?pRow('Otros Descuentos','- S/ '+fmt(r.otrosDesc),'descuento'):'')+
     (r.conceptosDescuento&&r.conceptosDescuento.length?r.conceptosDescuento.map(c=>pRow(c.codigo+' · '+c.desc,'- S/ '+fmt(c.importe||0),'descuento')).join(''):'')+
     pRow('TOTAL DESCUENTOS','- S/ '+fmt(totDesc),'total');
@@ -7014,6 +7522,8 @@ function guardarPlanilla(){
     fecha:new Date().toISOString()};
   const idx=DB.planillas.findIndex(p=>p.key===key);
   if(idx>=0)DB.planillas[idx]=reg;else DB.planillas.push(reg);
+  // Marcar como "descontadas" las cuotas de préstamos de este trabajador/mes
+  if(typeof _marcarCuotasDescontadas==='function') _marcarCuotasDescontadas(t.id, parseInt(mes), parseInt(anio));
   guardarDB();
   alert('✅ Planilla guardada: '+t.apPat+', '+t.nombres+' — '+MESES[parseInt(mes)]+' '+anio);
 }
@@ -7873,7 +8383,7 @@ function htmlBoleta(t,r,ae,mes,anio){
   const mesNom=MESES[mes];
   const cfg2=getConfig().comisiones||{};
   const pctCom=(cfg2[t.afp||'habitat']||1.47).toFixed(2);
-  const totDesc=r.descPension+r.descAfpCom+r.descAfpPrima+r.renta5+(r.adelanto||0)+(r.otrosDesc||0);
+  const totDesc=r.descPension+r.descAfpCom+r.descAfpPrima+r.renta5+(r.adelanto||0)+(r.otrosDesc||0)+(r.cuotaPrestamo||0)+(r.retJudicial||0);
   const logoHtml=_resolverImagen(emp.logo)?`<img src="${_resolverImagen(emp.logo)}" style="height:42px;max-width:160px;object-fit:contain;display:block;background:#fff;border-radius:6px;padding:3px 6px;margin-bottom:6px;">`:'';
   return`<div class="boleta-header">
     ${logoHtml}
@@ -7908,6 +8418,8 @@ function htmlBoleta(t,r,ae,mes,anio){
       ${r.conceptosDescuento&&r.conceptosDescuento.length?r.conceptosDescuento.map(c=>`<tr><td></td><td></td><td>${c.codigo} · ${c.desc}</td><td>S/ ${fmt(c.importe||0)}</td></tr>`).join(''):''}
       ${r.renta5>0?`<tr><td></td><td></td><td>Retención Renta 5ta Cat.</td><td>S/ ${fmt(r.renta5)}</td></tr>`:''}
       ${r.adelanto>0?`<tr><td></td><td></td><td>Adelanto de Sueldo</td><td>S/ ${fmt(r.adelanto)}</td></tr>`:''}
+      ${(r.cuotaPrestamo||0)>0?`<tr><td></td><td></td><td>Cuota Préstamo/Adelanto (cronograma)</td><td>S/ ${fmt(r.cuotaPrestamo)}</td></tr>`:''}
+      ${(r.retJudicial||0)>0?`<tr><td></td><td></td><td>Retención Judicial / Pensión de Alimentos</td><td>S/ ${fmt(r.retJudicial)}</td></tr>`:''}
       ${r.otrosDesc>0?`<tr><td></td><td></td><td>Otros Descuentos</td><td>S/ ${fmt(r.otrosDesc)}</td></tr>`:''}
       ${r.descFaltas>0?`<tr><td>(-) Desc. Faltas</td><td style="color:#c0392b">- S/ ${fmt(r.descFaltas)}</td><td></td><td></td></tr>`:''}
       ${r.descTardanza>0?`<tr><td>(-) Desc. Tardanzas</td><td style="color:#c0392b">- S/ ${fmt(r.descTardanza)}</td><td></td><td></td></tr>`:''}
@@ -7927,11 +8439,11 @@ function htmlBoleta(t,r,ae,mes,anio){
   </table>
   <div class="boleta-neto">NETO A PAGAR: S/ ${fmt(r.neto)}</div>
   <div class="boleta-firmas-grid">
-    <div><div style="height:34px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
+    <div><div style="height:90px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${t.apPat} ${t.apMat}, ${t.nombres}</b></div>
       <div style="text-align:center">${t.tipoDoc||'DNI'}: ${t.doc||'—'}</div></div>
     <div>
-      <div style="height:34px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:32px;max-width:130px;object-fit:contain;" alt="Firma">`:''}</div>
+      <div style="height:90px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:88px;max-width:280px;object-fit:contain;" alt="Firma">`:''}</div>
       <div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${emp.razon||'—'}</b></div>
       <div style="text-align:center">RUC: ${emp.ruc||'—'}</div></div>
@@ -7983,7 +8495,7 @@ function _cssDosCopiaBoleta(){
     .boleta-copia-wrap .boleta-tabla th{padding:2px 9px;}
     .boleta-copia-wrap .boleta-tabla td{padding:1px 9px;}
     .boleta-copia-wrap .boleta-neto{padding:5px;font-size:12px;}
-    .boleta-copia-wrap .boleta-firmas-grid{padding:0 16px;margin-top:78px;}
+    .boleta-copia-wrap .boleta-firmas-grid{padding:0 16px;margin-top:22px;}
     .boleta-copia-wrap .boleta-firma-linea{margin-top:0;}
     @media print{
       @page{size:A4 portrait;margin:6mm}
@@ -8031,7 +8543,7 @@ function _cssDosCopiaBoletaGratificacion(){
     .boleta-copia-wrap .gratb-tabla{font-size:8.5px;}
     .boleta-copia-wrap .gratb-tabla td{padding:1px 10px;}
     .boleta-copia-wrap .gratb-neto-box{padding:3px;font-size:10.5px;margin-top:2px;}
-    .boleta-copia-wrap .boleta-firmas-grid{padding:0 16px;margin-top:78px;}
+    .boleta-copia-wrap .boleta-firmas-grid{padding:0 16px;margin-top:22px;}
     .boleta-copia-wrap .boleta-firma-linea{margin-top:0;}
     @media print{
       @page{size:A4 portrait;margin:6mm}
@@ -9397,12 +9909,12 @@ function htmlBoletaGratificacion(t,calc,periodo,anio,ciudad,fecha){
   </table>
   <div class="gratb-neto-box">MONTO PAGADO: S/ ${fmt(calc.neto)}</div>
   <div style="padding:8px 18px 0;font-size:11px;color:#444;">SON: ${_liqNumLetras(calc.neto)}</div>
-  <div class="boleta-firmas-grid" style="margin-top:78px;">
-    <div><div style="height:34px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
+  <div class="boleta-firmas-grid" style="margin-top:22px;">
+    <div><div style="height:90px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${t.apPat} ${t.apMat}, ${t.nombres}</b></div>
       <div style="text-align:center">${t.tipoDoc||'DNI'}: ${t.doc||'—'}</div></div>
     <div>
-      <div style="height:34px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:32px;max-width:130px;object-fit:contain;" alt="Firma">`:''}</div>
+      <div style="height:90px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:88px;max-width:280px;object-fit:contain;" alt="Firma">`:''}</div>
       <div class="boleta-firma-linea" style="margin-top:0;"></div>
       <div style="text-align:center;margin-top:3px"><b>${emp.razon||'—'}</b></div>
       <div style="text-align:center">RUC: ${emp.ruc||'—'}</div></div>
@@ -10652,11 +11164,11 @@ function htmlLiquidacionDocumento(L, emp){
     </div>
 
     <div class="boleta-firmas-grid">
-      <div><div style="height:34px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
+      <div><div style="height:90px;"></div><div class="boleta-firma-linea" style="margin-top:0;"></div>
         <div style="text-align:center;margin-top:3px"><b>${nombreCompleto.toUpperCase()}</b></div>
         <div style="text-align:center">${t?(t.tipoDoc||'DNI')+': '+(t.doc||'—'):'—'}</div></div>
       <div>
-        <div style="height:34px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:32px;max-width:130px;object-fit:contain;" alt="Firma">`:''}</div>
+        <div style="height:90px;display:flex;align-items:flex-end;justify-content:center;">${emp.firma?`<img src="${emp.firma}" style="max-height:88px;max-width:280px;object-fit:contain;" alt="Firma">`:''}</div>
         <div class="boleta-firma-linea" style="margin-top:0;"></div>
         <div style="text-align:center;margin-top:3px"><b>${emp.razon.toUpperCase()}</b></div>
         <div style="text-align:center">Empleador / Representante Legal${emp.ruc?' — RUC: '+emp.ruc:''}</div></div>
@@ -13971,7 +14483,7 @@ function buildTemplateParams(t, r, ae, mes, anio, toEmail, mensaje){
   const emp     = getEmpresa ? getEmpresa() : {};
   const mesNom  = (typeof MESES !== 'undefined' ? MESES[mes] : '') + ' ' + anio;
   const fmt2    = v => typeof fmt === 'function' ? fmt(v) : parseFloat(v||0).toFixed(2);
-  const totDesc = (r.descPension||0)+(r.descAfpCom||0)+(r.descAfpPrima||0)+(r.renta5||0)+(r.adelanto||0)+(r.otrosDesc||0);
+  const totDesc = (r.descPension||0)+(r.descAfpCom||0)+(r.descAfpPrima||0)+(r.renta5||0)+(r.adelanto||0)+(r.otrosDesc||0)+(r.cuotaPrestamo||0)+(r.retJudicial||0);
   const nombreCompleto = (t.apPat||'') + ' ' + (t.apMat||'') + ', ' + (t.nombres||'');
 
   const urlDescarga = _urlDescargaBoleta(t, mes, anio);
@@ -14706,6 +15218,10 @@ function renderCalendarioAsistencia(t){
       <select style="width:90%; font-size:10px; padding:6px; border:1.5px solid ${colores.select}; border-radius:4px; background:white; color:${colores.select}; font-weight:600;" onchange="cambiarTipoAsistencia('${t.id}',${dia},this.value)">
         ${Object.entries(ASIS_TIPOS).map(([k,v])=>`<option value="${k}" ${k===tipo?'selected':''}>${v.label}</option>`).join('')}
       </select>
+      ${tipo==='T'?`<div style="margin-top:5px;font-size:9.5px;color:${colores.select};">Min. tarde:<br><input type="number" min="0" value="${parseInt(extra)||0}" style="width:56px;font-size:10px;padding:3px;border:1px solid ${colores.select};border-radius:4px;text-align:center;" onchange="cambiarMinutosTardanza('${t.id}',${dia},this.value)"></div>`:''}
+      ${(tipo==='L'||tipo==='T')?(()=>{const he=_asisGetHE(reg,dia);return `<div style="margin-top:5px;font-size:9.5px;color:#555;">H.E. 25% / 35%:<br>
+        <input type="number" min="0" step="0.5" value="${he.h25||''}" placeholder="0" style="width:40px;font-size:10px;padding:3px;border:1px solid #aaa;border-radius:4px;text-align:center;" onchange="cambiarHorasExtras('${t.id}',${dia},'h25',this.value)">
+        <input type="number" min="0" step="0.5" value="${he.h35||''}" placeholder="0" style="width:40px;font-size:10px;padding:3px;border:1px solid #aaa;border-radius:4px;text-align:center;" onchange="cambiarHorasExtras('${t.id}',${dia},'h35',this.value)"></div>`;})():''}
     </td>`;
     
     columnasActuales++;
@@ -14740,6 +15256,28 @@ function cambiarMinutosTardanza(tid,dia,minutos){
   const p = _periodoConceptosActivo();
   const reg = _getAsistenciaPeriodo(t,p.mes,p.anio);
   reg[dia] = 'T:'+(parseInt(minutos)||0);
+  guardarDB();
+  renderResumenAsistencia(t);
+}
+
+// ── Horas extras por día ──────────────────────────────────────
+// Se guardan en el mismo registro del período bajo la clave 'he_<día>' con
+// formato "h25|h35" (p.ej. "2|1.5"), sin tocar el valor del día (reg[dia]),
+// para no romper el formato existente 'TIPO' / 'TIPO:extra'.
+function _asisGetHE(reg, dia){
+  const v=reg['he_'+dia];
+  if(!v) return {h25:0,h35:0};
+  const [a,b]=String(v).split('|');
+  return {h25:parseFloat(a)||0, h35:parseFloat(b)||0};
+}
+function cambiarHorasExtras(tid,dia,cual,valor){
+  const t = getTrabajadoresActuales().find(x=>x.id===tid); if(!t) return;
+  const p = _periodoConceptosActivo();
+  const reg = _getAsistenciaPeriodo(t,p.mes,p.anio);
+  const he=_asisGetHE(reg,dia);
+  he[cual]=Math.max(0,parseFloat(valor)||0);
+  if(he.h25===0 && he.h35===0) delete reg['he_'+dia];
+  else reg['he_'+dia]=he.h25+'|'+he.h35;
   guardarDB();
   renderResumenAsistencia(t);
 }
@@ -14785,7 +15323,7 @@ function copiarAsistenciaDesdeOtro(){
 function _calcResumenAsistencia(t,mes,anio){
   const reg = _getAsistenciaPeriodo(t,mes,anio);
   const totalDias = _diasDelMes(mes,anio);
-  const out = {L:0,F:0,T:0,DM:0,V:0,PG:0,PSG:0,MP:0,PP:0,FER:0, minutosTardanza:0, dmEmpleador:0, dmSubsidiado:0};
+  const out = {L:0,F:0,T:0,DM:0,V:0,PG:0,PSG:0,MP:0,PP:0,FER:0, minutosTardanza:0, dmEmpleador:0, dmSubsidiado:0, he25:0, he35:0};
   let rachaDM = 0; // días consecutivos de descanso médico vistos hasta ahora, para el corte de 20 días
   for(let dia=1; dia<=totalDias; dia++){
     const finde = _esFinDeSemana(mes,anio,dia);
@@ -14793,6 +15331,8 @@ function _calcResumenAsistencia(t,mes,anio){
     const [tipo, extra] = String(valor).split(':');
     if(out[tipo]!==undefined) out[tipo]++;
     if(tipo==='T') out.minutosTardanza += (parseInt(extra)||0);
+    const he=_asisGetHE(reg,dia);
+    out.he25+=he.h25; out.he35+=he.h35;
     if(tipo==='DM'){
       rachaDM++;
       if(rachaDM<=20) out.dmEmpleador++; else out.dmSubsidiado++;
@@ -14800,6 +15340,7 @@ function _calcResumenAsistencia(t,mes,anio){
       rachaDM = 0; // se corta la racha si el descanso médico no es continuo
     }
   }
+  out.he25=Math.round(out.he25*100)/100; out.he35=Math.round(out.he35*100)/100;
   return out;
 }
 
@@ -14812,6 +15353,7 @@ function renderResumenAsistencia(t){
     ['L','Días Laborados', r.L, 'Base del sueldo proporcional'],
     ['F','Faltas Injustificadas', r.F, r.F>0?'Descuento de '+r.F+' día(s) de sueldo':'—'],
     ['T','Tardanzas', r.T, r.minutosTardanza>0?'Descuento de '+r.minutosTardanza+' minutos acumulados':'—'],
+    ['L','Horas Extras', (r.he25||0)+(r.he35||0), (r.he25||r.he35)?('H.E. 25%: '+(r.he25||0)+' h · H.E. 35%: '+(r.he35||0)+' h — fluyen al Cálculo Individual con "Traer de Hoja de Asistencia"'):'—'],
     ['DM','Descanso Médico (CITT)', r.DM, r.DM>0 ? (r.dmEmpleador+' día(s) a cargo del empleador'+(r.dmSubsidiado>0?' + '+r.dmSubsidiado+' subsidiado(s) por EsSalud':'')) : '—'],
     ['V','Vacaciones', r.V, r.V>0?'Remuneración vacacional (afecta a AFP/ONP)':'—'],
     ['PG','Permiso/Licencia con goce', r.PG, r.PG>0?'Se paga normalmente (S.I.)':'—'],
@@ -15466,6 +16008,600 @@ function generarCartaAperturaMultipleCTS(){
   <div class="btn-group" style="margin-top:16px;justify-content:center;">
     <button class="btn btn-warning" onclick="_imprimirDocumentoCese('ctcam-imprimible','Solicitud de Apertura de CTS - Múltiple')">🖨️ Imprimir / Guardar PDF</button>
   </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// RETENCIONES JUDICIALES / PENSIÓN DE ALIMENTOS
+// El empleador notificado con mandato judicial está obligado a retener y
+// depositar al beneficiario (responsabilidad solidaria si incumple). Por
+// alimentos, el embargo alcanza hasta el 60% del total de ingresos con la
+// sola deducción de los descuentos de ley — art. 648 inc. 6 CPC. La
+// retención la consume calcNeto automáticamente en cada planilla mientras
+// el mandato esté activo (base: ingresos − AFP/ONP − renta de 5ta).
+// ════════════════════════════════════════════════════════════
+const RJ_TOPE_PCT = 60; // tope legal por alimentos (art. 648 CPC)
+
+function _retJudicialesEmpresa(){ return (DB.retJudiciales||[]).filter(r=>r.empresaId===getEmpresa().id); }
+
+// Retención total del mes para un trabajador, sobre la base neta legal
+// (ingresos menos descuentos de ley) que le pasa calcNeto. Respeta el mes
+// de inicio de vigencia y el tope conjunto del 60% de la base.
+function _retencionJudicialMes(tId, mes, anio, baseNeta){
+  let total=0;
+  (DB.retJudiciales||[]).forEach(r=>{
+    if(r.tId!==tId || r.estado!=='activo') return;
+    if(anio<r.anio1 || (anio===r.anio1 && mes<r.mes1)) return;
+    if(r.modo==='porcentaje') total += (baseNeta>0?baseNeta:0)*(r.valor||0)/100;
+    else total += (r.valor||0);
+  });
+  const tope=(baseNeta>0?baseNeta:0)*RJ_TOPE_PCT/100;
+  return Math.round(Math.min(total,tope)*100)/100;
+}
+
+function _rjPrevisualizar(){
+  const modo=document.getElementById('rj-modo').value;
+  const lbl=document.getElementById('rj-valor-label');
+  if(lbl) lbl.textContent = modo==='porcentaje' ? '(% sobre ingresos menos descuentos de ley)' : '(S/ fijos por mes)';
+  const cont=document.getElementById('rj-preview'); if(!cont) return;
+  const valor=parseFloat(document.getElementById('rj-valor').value)||0;
+  const t=(DB.trabajadores||[]).find(x=>x.id===document.getElementById('rj-trabajador').value);
+  if(!valor||!t){ cont.innerHTML=''; return; }
+  let html='';
+  if(modo==='porcentaje'){
+    if(valor>RJ_TOPE_PCT) html='<div class="alert alert-danger" style="margin:0;">⚠️ El porcentaje excede el tope legal del '+RJ_TOPE_PCT+'% por alimentos (art. 648 CPC). El sistema lo limitará automáticamente al 60% de la base neta.</div>';
+    else html='<div style="background:#f4f8fc;border:1px solid #d7e3f0;border-radius:8px;padding:8px 12px;font-size:12.5px;">Se retendrá el <b>'+valor+'%</b> de (ingresos del mes − AFP/ONP − renta de 5ta). Con el sueldo actual (S/ '+fmt(t.sueldo||0)+') la retención rondaría <b>S/ '+fmt((t.sueldo||0)*0.87*valor/100)+'</b> mensuales (estimación referencial).</div>';
+  } else {
+    html='<div style="background:#f4f8fc;border:1px solid #d7e3f0;border-radius:8px;padding:8px 12px;font-size:12.5px;">Se retendrá <b>S/ '+fmt(valor)+'</b> fijos cada mes (limitado al 60% de la base neta si ésta fuera menor).</div>';
+  }
+  cont.innerHTML=html;
+}
+
+function guardarRetJudicial(){
+  const tId=document.getElementById('rj-trabajador').value;
+  const expediente=document.getElementById('rj-expediente').value.trim();
+  const beneficiario=document.getElementById('rj-beneficiario').value.trim().toUpperCase();
+  const valor=parseFloat(document.getElementById('rj-valor').value)||0;
+  if(!tId){ alert('Seleccione el trabajador.'); return; }
+  if(!expediente){ alert('Ingrese el número de expediente del mandato judicial.'); return; }
+  if(!beneficiario){ alert('Ingrese el nombre del beneficiario(a).'); return; }
+  if(valor<=0){ alert('Ingrese el porcentaje o monto de la retención.'); return; }
+  const id=document.getElementById('rj-id').value||('RJ'+Date.now());
+  const reg={ id, empresaId:getEmpresa().id, tId,
+    tipo:document.getElementById('rj-tipo').value,
+    expediente, juzgado:document.getElementById('rj-juzgado').value.trim(),
+    modo:document.getElementById('rj-modo').value, valor,
+    beneficiario, benefDoc:document.getElementById('rj-benef-doc').value.trim(),
+    cuenta:document.getElementById('rj-cuenta').value.trim(),
+    mes1:parseInt(document.getElementById('rj-mes1').value),
+    anio1:parseInt(document.getElementById('rj-anio1').value),
+    estado:'activo' };
+  const idx=(DB.retJudiciales||[]).findIndex(r=>r.id===id);
+  if(idx>=0) DB.retJudiciales[idx]=reg; else DB.retJudiciales.push(reg);
+  guardarDB(); limpiarFormRetJudicial(); renderRetJudiciales();
+}
+function limpiarFormRetJudicial(){
+  ['rj-expediente','rj-juzgado','rj-valor','rj-beneficiario','rj-benef-doc','rj-cuenta','rj-id'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('rj-tipo').value='alimentos';
+  document.getElementById('rj-modo').value='porcentaje';
+  const p=document.getElementById('rj-preview'); if(p) p.innerHTML='';
+}
+function editarRetJudicial(id){
+  const r=(DB.retJudiciales||[]).find(x=>x.id===id); if(!r) return;
+  document.getElementById('rj-id').value=r.id;
+  document.getElementById('rj-trabajador').value=r.tId;
+  document.getElementById('rj-tipo').value=r.tipo||'alimentos';
+  document.getElementById('rj-expediente').value=r.expediente||'';
+  document.getElementById('rj-juzgado').value=r.juzgado||'';
+  document.getElementById('rj-modo').value=r.modo||'porcentaje';
+  document.getElementById('rj-valor').value=r.valor||'';
+  document.getElementById('rj-beneficiario').value=r.beneficiario||'';
+  document.getElementById('rj-benef-doc').value=r.benefDoc||'';
+  document.getElementById('rj-cuenta').value=r.cuenta||'';
+  document.getElementById('rj-mes1').value=String(r.mes1||1);
+  document.getElementById('rj-anio1').value=String(r.anio1||new Date().getFullYear());
+  _rjPrevisualizar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function suspenderRetJudicial(id){
+  const r=(DB.retJudiciales||[]).find(x=>x.id===id); if(!r) return;
+  if(r.estado==='activo'){
+    if(!confirm('¿Suspender esta retención? Solo hágalo con resolución judicial que lo ordene — dejará de descontarse desde la próxima planilla.')) return;
+    r.estado='suspendido';
+  } else {
+    r.estado='activo';
+  }
+  guardarDB(); renderRetJudiciales();
+}
+function eliminarRetJudicial(id){
+  if(!confirm('¿Eliminar este registro de retención? Se recomienda SUSPENDER en lugar de eliminar para conservar el historial.')) return;
+  DB.retJudiciales=DB.retJudiciales.filter(r=>r.id!==id);
+  guardarDB(); renderRetJudiciales();
+}
+
+function renderRetJudiciales(){
+  const cont=document.getElementById('tabla-retjudiciales'); if(!cont) return;
+  const lista=_retJudicialesEmpresa();
+  if(!lista.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">No hay retenciones judiciales registradas.</p>'; return; }
+  const mes=parseInt(document.getElementById('rj-per-mes').value)||new Date().getMonth()+1;
+  const anio=parseInt(document.getElementById('rj-per-anio').value)||new Date().getFullYear();
+  let totalPeriodo=0;
+  const filas=lista.map(r=>{
+    const t=(DB.trabajadores||[]).find(x=>x.id===r.tId)||{};
+    // Monto del período: del registro de planilla guardado si existe (dato
+    // exacto), o estimado con la fórmula sobre el sueldo actual.
+    const pl=(DB.planillas||[]).find(p=>p.tId===r.tId && parseInt(p.mes)===mes && parseInt(p.anio)===anio);
+    let montoMes=0, fuente='';
+    if(pl && typeof pl.retJudicial==='number'){ montoMes=pl.retJudicial; fuente='planilla guardada'; }
+    else if(r.estado==='activo' && !(anio<r.anio1||(anio===r.anio1&&mes<r.mes1))){
+      const base=(parseFloat(t.sueldo)||0)*0.87;
+      montoMes = r.modo==='porcentaje' ? Math.round(base*r.valor)/100 : r.valor;
+      fuente='estimado';
+    }
+    totalPeriodo+=montoMes;
+    return `<tr>
+      <td>${t.apPat||'?'} ${t.apMat||''}, ${t.nombres||''}</td>
+      <td>${r.tipo==='alimentos'?'Alimentos':'Judicial'}<br><span style="font-size:10px;color:#888;">Exp. ${r.expediente}</span></td>
+      <td>${r.modo==='porcentaje'?(r.valor+'%'):('S/ '+fmt(r.valor))}</td>
+      <td>${r.beneficiario}${r.cuenta?'<br><span style="font-size:10px;color:#888;">Cta: '+r.cuenta+'</span>':''}</td>
+      <td style="text-align:right;">${montoMes>0?('S/ '+fmt(montoMes)+'<br><span style="font-size:9.5px;color:#888;">('+fuente+')</span>'):'—'}</td>
+      <td>${r.estado==='activo'?'🟢 Activa':'⏸️ Suspendida'}</td>
+      <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="editarRetJudicial('${r.id}')">✏️</button>
+      <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="suspenderRetJudicial('${r.id}')">${r.estado==='activo'?'⏸️':'▶️'}</button>
+      <button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="eliminarRetJudicial('${r.id}')">🗑️</button></td>
+    </tr>`;
+  }).join('');
+  cont.innerHTML=`<table class="tabla"><thead><tr><th>Trabajador</th><th>Tipo / Expediente</th><th>Retención</th><th>Beneficiario(a)</th><th>Monto ${MESES[mes]} ${anio}</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${filas}</tbody>
+    <tfoot><tr style="font-weight:800;background:#f2f5f9;"><td colspan="4">TOTAL A DEPOSITAR EN EL PERÍODO</td><td style="text-align:right;">S/ ${fmt(totalPeriodo)}</td><td colspan="2"></td></tr></tfoot></table>
+  <p style="font-size:11.5px;color:#777;margin:8px 0 0;">💡 Los montos "de planilla guardada" son los realmente descontados; los "estimados" son referenciales hasta que guarde la planilla del período. Recuerde depositar cada retención en la cuenta del beneficiario dentro del plazo de la resolución (usualmente 24-48 h después del pago de la remuneración).</p>`;
+}
+
+function inicializarModuloRetJudiciales(){
+  poblarSelect('rj-trabajador');
+  const mkPeriodo=(idM,idA)=>{
+    const selM=document.getElementById(idM), selA=document.getElementById(idA);
+    if(selM && !selM.options.length){
+      selM.innerHTML=MESES.map((n,i)=>i?`<option value="${i}">${n}</option>`:'').join('');
+      const a=new Date().getFullYear();
+      selA.innerHTML=[a-1,a,a+1].map(x=>`<option value="${x}">${x}</option>`).join('');
+      selM.value=String(window._periodoGlobal?window._periodoGlobal.mes:new Date().getMonth()+1);
+      selA.value=String(window._periodoGlobal?window._periodoGlobal.anio:a);
+    }
+  };
+  mkPeriodo('rj-mes1','rj-anio1');
+  mkPeriodo('rj-per-mes','rj-per-anio');
+  renderRetJudiciales();
+}
+
+// ════════════════════════════════════════════════════════════
+// PARTICIPACIÓN DE UTILIDADES — D.LEG. 892
+// Fondo = renta anual antes de impuestos × % de la actividad.
+// Distribución: 50% en proporción a los días real y efectivamente laborados
+// de cada trabajador, y 50% en proporción a sus remuneraciones percibidas
+// en el ejercicio. Tope individual: 18 remuneraciones mensuales vigentes al
+// cierre (el exceso se aporta a FONDOEMPLEO / gobierno regional). Los días
+// de descanso pre y post natal cuentan como laborados (Ley 30792).
+// ════════════════════════════════════════════════════════════
+
+// Días laborados del ejercicio según la Hoja de Asistencia (L + tardanzas,
+// pues el día con tardanza sí se laboró, + licencia maternidad/paternidad
+// por Ley 30792). Si un mes no tiene marcas, sus días útiles cuentan como
+// laborados (el calendario asume "Laborado" por defecto).
+function _utiDiasLaboradosAnio(t, anio){
+  let dias=0;
+  for(let m=1;m<=12;m++){
+    const r=_calcResumenAsistencia(t,m,anio);
+    dias += (r.L||0)+(r.T||0)+(r.MP||0);
+  }
+  return dias;
+}
+// Remuneraciones del ejercicio: suma del total de ingresos de las planillas
+// guardadas del año. Editable en la tabla si el registro está incompleto.
+function _utiRemAnual(t, anio){
+  return Math.round((DB.planillas||[])
+    .filter(p=>p.tId===t.id && parseInt(p.anio)===anio)
+    .reduce((s,p)=>s+(p.totalIngr||0),0)*100)/100;
+}
+
+function _utiRegistroActual(){
+  const anio=parseInt(document.getElementById('uti-anio').value);
+  return (DB.utilidades||[]).find(u=>u.empresaId===getEmpresa().id && u.anio===anio);
+}
+
+function calcularUtilidades(){
+  const anio=parseInt(document.getElementById('uti-anio').value);
+  const renta=parseFloat(document.getElementById('uti-renta').value)||0;
+  const sel=document.getElementById('uti-actividad');
+  const pct=parseFloat(sel.value)||5;
+  const actividad=sel.options[sel.selectedIndex].text;
+  if(renta<=0){ alert('Ingrese la renta anual antes de impuestos.'); return; }
+  const trabs=getTrabajadoresActuales().filter(t=>{
+    // Participan quienes laboraron en el ejercicio: ingresaron antes de fin
+    // de año y (si cesaron) cesaron dentro o después del ejercicio.
+    if(t.ingreso && parseInt(t.ingreso.split('-')[0])>anio) return false;
+    if(t.cese && parseInt(t.cese.split('-')[0])<anio) return false;
+    return true;
+  });
+  if(!trabs.length){ alert('No hay trabajadores que hayan laborado en el ejercicio '+anio+'.'); return; }
+  const alerta=document.getElementById('uti-alerta-trabajadores');
+  if(alerta) alerta.innerHTML = trabs.length<=20
+    ? '<div class="alert alert-warning" style="margin:0;">⚠️ La empresa tiene '+trabs.length+' trabajador(es) en el ejercicio. El D.Leg. 892 solo OBLIGA a repartir utilidades a empresas con <b>más de 20 trabajadores</b> (promedio anual). Puede continuar si el reparto es voluntario o si su promedio anual real supera los 20.</div>'
+    : '';
+  // Detalle preliminar conservando ediciones previas si ya había un cálculo
+  const previo=_utiRegistroActual();
+  window._utiDetalleTemp = trabs.map(t=>{
+    const prevD=(previo&&previo.detalle||[]).find(d=>d.tId===t.id);
+    return {
+      tId:t.id,
+      dias: prevD?prevD.dias:_utiDiasLaboradosAnio(t,anio),
+      remAnual: prevD?prevD.remAnual:_utiRemAnual(t,anio),
+      sueldoCierre: prevD?prevD.sueldoCierre:(parseFloat(t.sueldo)||0)
+    };
+  });
+  window._utiParams={anio,renta,pct,actividad};
+  _utiRecalcularTabla();
+}
+
+// Recalcula la distribución con los valores (posiblemente editados) de la tabla
+function _utiRecalcularTabla(){
+  const cont=document.getElementById('uti-tabla'); if(!cont) return;
+  const det=window._utiDetalleTemp||[];
+  const prm=window._utiParams;
+  if(!det.length||!prm){ cont.innerHTML='<p style="color:#888;font-size:13px;">Ingrese los datos del ejercicio y presione "Calcular Distribución".</p>'; return; }
+  const fondo=Math.round(prm.renta*prm.pct)/100;
+  const mitad=fondo/2;
+  const sumaDias=det.reduce((s,d)=>s+(d.dias||0),0);
+  const sumaRem=det.reduce((s,d)=>s+(d.remAnual||0),0);
+  let totalPagar=0, totalExcedente=0;
+  const filas=det.map((d,i)=>{
+    const t=(DB.trabajadores||[]).find(x=>x.id===d.tId)||{};
+    const porDias = sumaDias>0 ? mitad*(d.dias/sumaDias) : 0;
+    const porRem  = sumaRem>0  ? mitad*(d.remAnual/sumaRem) : 0;
+    const bruto=Math.round((porDias+porRem)*100)/100;
+    const tope=Math.round((d.sueldoCierre||0)*18*100)/100;
+    const pagar=tope>0?Math.min(bruto,tope):bruto;
+    const excedente=Math.round((bruto-pagar)*100)/100;
+    d._porDias=Math.round(porDias*100)/100; d._porRem=Math.round(porRem*100)/100;
+    d._bruto=bruto; d._tope=tope; d._pagar=Math.round(pagar*100)/100; d._excedente=excedente;
+    totalPagar+=d._pagar; totalExcedente+=excedente;
+    return `<tr>
+      <td>${t.apPat||'?'} ${t.apMat||''}, ${t.nombres||''}${t.cese?' <span style="font-size:10px;color:#c77700;">(cesado)</span>':''}</td>
+      <td><input type="number" min="0" value="${d.dias}" style="width:70px;padding:4px;border:1px solid #ccc;border-radius:5px;text-align:center;" onchange="_utiEditar(${i},'dias',this.value)"></td>
+      <td><input type="number" min="0" step="0.01" value="${d.remAnual}" style="width:105px;padding:4px;border:1px solid #ccc;border-radius:5px;text-align:right;" onchange="_utiEditar(${i},'remAnual',this.value)"></td>
+      <td><input type="number" min="0" step="0.01" value="${d.sueldoCierre}" style="width:90px;padding:4px;border:1px solid #ccc;border-radius:5px;text-align:right;" onchange="_utiEditar(${i},'sueldoCierre',this.value)"></td>
+      <td style="text-align:right;">S/ ${fmt(d._porDias)}</td>
+      <td style="text-align:right;">S/ ${fmt(d._porRem)}</td>
+      <td style="text-align:right;"><b>S/ ${fmt(d._pagar)}</b>${excedente>0?'<br><span style="font-size:10px;color:#c0392b;">tope 18 rem. — excedente S/ '+fmt(excedente)+'</span>':''}</td>
+      <td><button class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="imprimirHojaUtilidades(${i})">🖨️ Hoja</button></td>
+    </tr>`;
+  }).join('');
+  cont.innerHTML=`<div style="background:#f4f8fc;border:1px solid #d7e3f0;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:10px;">
+    <b>Fondo a distribuir:</b> S/ ${fmt(prm.renta)} × ${prm.pct}% = <b>S/ ${fmt(fondo)}</b>
+    &nbsp;·&nbsp; 50% por días (S/ ${fmt(mitad)}) entre <b>${fmt(sumaDias).replace('.00','')} días</b> totales
+    &nbsp;·&nbsp; 50% por remuneraciones (S/ ${fmt(mitad)}) entre <b>S/ ${fmt(sumaRem)}</b> totales
+  </div>
+  <table class="tabla"><thead><tr><th>Trabajador</th><th>Días<br>laborados</th><th>Remuneración<br>anual S/</th><th>Sueldo al<br>cierre S/</th><th>50% por<br>días</th><th>50% por<br>remun.</th><th>A PAGAR</th><th></th></tr></thead>
+  <tbody>${filas}</tbody>
+  <tfoot><tr style="font-weight:800;background:#f2f5f9;"><td colspan="6">TOTALES</td><td style="text-align:right;">S/ ${fmt(totalPagar)}</td><td></td></tr></tfoot></table>
+  ${totalExcedente>0?'<p style="font-size:11.5px;color:#c0392b;margin:8px 0 0;">⚠️ Excedente total por topes de 18 remuneraciones: S/ '+fmt(totalExcedente)+' — este importe no se paga al trabajador; se destina a FONDOEMPLEO / gobierno regional según el D.Leg. 892.</p>':''}
+  <p style="font-size:11.5px;color:#777;margin:8px 0 0;">💡 La participación de utilidades es renta de 5ta categoría para el trabajador (afecta a Renta de 5ta en el mes de pago) pero <b>NO es remuneración computable</b>: no afecta a AFP/ONP, EsSalud, CTS ni gratificaciones.</p>`;
+}
+function _utiEditar(idx, campo, valor){
+  if(!window._utiDetalleTemp||!window._utiDetalleTemp[idx]) return;
+  window._utiDetalleTemp[idx][campo]=Math.max(0,parseFloat(valor)||0);
+  _utiRecalcularTabla();
+}
+
+function guardarUtilidades(){
+  if(!window._utiDetalleTemp||!window._utiParams){ alert('Primero presione "Calcular Distribución".'); return; }
+  const prm=window._utiParams;
+  const reg={ id:'UTI'+prm.anio+'_'+getEmpresa().id, empresaId:getEmpresa().id,
+    anio:prm.anio, renta:prm.renta, pct:prm.pct, actividad:prm.actividad,
+    detalle:JSON.parse(JSON.stringify(window._utiDetalleTemp)),
+    fechaCalculo:new Date().toISOString() };
+  const idx=(DB.utilidades||[]).findIndex(u=>u.id===reg.id);
+  if(idx>=0) DB.utilidades[idx]=reg; else DB.utilidades.push(reg);
+  guardarDB();
+  alert('✅ Cálculo de utilidades del ejercicio '+prm.anio+' guardado ('+reg.detalle.length+' trabajadores).');
+}
+
+// Hoja de liquidación individual — documento obligatorio que se entrega al
+// trabajador junto con el pago (art. 7 D.Leg. 892): debe mostrar la renta
+// anual, el %, los días y remuneraciones del trabajador y los totales.
+function imprimirHojaUtilidades(idx){
+  const d=(window._utiDetalleTemp||[])[idx]; if(!d||!window._utiParams) return;
+  const prm=window._utiParams;
+  const t=(DB.trabajadores||[]).find(x=>x.id===d.tId)||{};
+  const emp=getEmpresa();
+  const det=window._utiDetalleTemp;
+  const sumaDias=det.reduce((s,x)=>s+(x.dias||0),0);
+  const sumaRem=det.reduce((s,x)=>s+(x.remAnual||0),0);
+  const fondo=Math.round(prm.renta*prm.pct)/100;
+  const w=window.open('','_blank');
+  if(!w){ alert('Permita ventanas emergentes para imprimir.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Hoja de Liquidación de Utilidades</title><style>
+    html,body{margin:0;background:#fff;font-family:Arial,sans-serif;}
+    .doc{max-width:740px;margin:0 auto;padding:42px 36px;font-size:12.5px;color:#111;line-height:1.5;}
+    .doc table{width:100%;border-collapse:collapse;margin:10px 0;}
+    .doc td,.doc th{border:1px solid #bbb;padding:6px 10px;font-size:12px;}
+    .doc th{background:#eef2f7;text-align:left;}
+    .noprint{text-align:center;padding:12px;}
+    @media print{ .noprint{display:none;} @page{size:A4 portrait;margin:15mm;} }
+  </style></head><body>
+  <div class="noprint"><button onclick="window.print()" style="background:#1A3A5C;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button></div>
+  <div class="doc">
+    <h2 style="text-align:center;margin:0 0 2px;">HOJA DE LIQUIDACIÓN DE PARTICIPACIÓN EN LAS UTILIDADES</h2>
+    <p style="text-align:center;margin:0 0 16px;color:#555;">Ejercicio gravable ${prm.anio} — Decreto Legislativo N° 892 y D.S. 009-98-TR</p>
+    <table>
+      <tr><th style="width:34%;">Empleador</th><td>${emp.razon||'—'} — RUC: ${emp.ruc||'—'}</td></tr>
+      <tr><th>Trabajador(a)</th><td>${t.apPat||''} ${t.apMat||''}, ${t.nombres||''} — ${t.tipoDoc||'DNI'}: ${t.doc||'—'}</td></tr>
+      <tr><th>Actividad / % legal</th><td>${prm.actividad}</td></tr>
+    </table>
+    <h3 style="margin:14px 0 4px;">1. Determinación del fondo</h3>
+    <table>
+      <tr><th>Renta anual antes de impuestos</th><td style="text-align:right;">S/ ${fmt(prm.renta)}</td></tr>
+      <tr><th>Porcentaje de participación (${prm.pct}%)</th><td style="text-align:right;font-weight:800;">S/ ${fmt(fondo)}</td></tr>
+    </table>
+    <h3 style="margin:14px 0 4px;">2. Participación del trabajador</h3>
+    <table>
+      <tr><th>50% por días laborados</th><td>S/ ${fmt(fondo/2)} × (${d.dias} días del trabajador ÷ ${sumaDias} días totales)</td><td style="text-align:right;">S/ ${fmt(d._porDias)}</td></tr>
+      <tr><th>50% por remuneraciones</th><td>S/ ${fmt(fondo/2)} × (S/ ${fmt(d.remAnual)} ÷ S/ ${fmt(sumaRem)})</td><td style="text-align:right;">S/ ${fmt(d._porRem)}</td></tr>
+      <tr><th>Participación bruta</th><td></td><td style="text-align:right;">S/ ${fmt(d._bruto)}</td></tr>
+      <tr><th>Tope legal (18 remuneraciones de S/ ${fmt(d.sueldoCierre)})</th><td></td><td style="text-align:right;">S/ ${fmt(d._tope)}</td></tr>
+      <tr><th style="background:#dfe9f5;">TOTAL A PAGAR</th><td style="background:#dfe9f5;"></td><td style="text-align:right;font-weight:800;background:#dfe9f5;">S/ ${fmt(d._pagar)}</td></tr>
+      ${d._excedente>0?'<tr><th>Excedente al tope (a FONDOEMPLEO/gob. regional)</th><td></td><td style="text-align:right;color:#c0392b;">S/ '+fmt(d._excedente)+'</td></tr>':''}
+    </table>
+    <p style="font-size:11px;color:#555;">La participación en las utilidades constituye renta de 5ta categoría para el trabajador y no tiene carácter remunerativo (no computa para CTS, gratificaciones ni aportes previsionales). El derecho a cobrarla prescribe a los 4 años. Recibí conforme la presente hoja de liquidación y el importe indicado.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:85px;text-align:center;">
+      <div><div style="border-top:1px solid #666;padding-top:6px;"><b>${t.apPat||''} ${t.apMat||''}, ${t.nombres||''}</b><br><span style="font-size:11px;">${t.tipoDoc||'DNI'}: ${t.doc||'—'} — Trabajador(a)</span></div></div>
+      <div><div style="border-top:1px solid #666;padding-top:6px;"><b>${(emp.razon||'').toUpperCase()}</b><br><span style="font-size:11px;">RUC: ${emp.ruc||'—'} — Empleador</span></div></div>
+    </div>
+  </div></body></html>`);
+  w.document.close();
+}
+
+function inicializarModuloUtilidades(){
+  const selA=document.getElementById('uti-anio');
+  if(selA && !selA.options.length){
+    const a=new Date().getFullYear();
+    selA.innerHTML=[a-2,a-1,a].map(x=>`<option value="${x}" ${x===a-1?'selected':''}>${x}</option>`).join('');
+  }
+  // Si hay un cálculo guardado para la empresa+año, precargarlo
+  const previo=_utiRegistroActual();
+  if(previo){
+    document.getElementById('uti-renta').value=previo.renta;
+    window._utiDetalleTemp=JSON.parse(JSON.stringify(previo.detalle));
+    window._utiParams={anio:previo.anio,renta:previo.renta,pct:previo.pct,actividad:previo.actividad};
+    _utiRecalcularTabla();
+  } else {
+    const cont=document.getElementById('uti-tabla');
+    if(cont) cont.innerHTML='<p style="color:#888;font-size:13px;">Ingrese los datos del ejercicio y presione "Calcular Distribución".</p>';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PRÉSTAMOS Y ADELANTOS CON CRONOGRAMA DE CUOTAS
+// Al estilo de los sistemas de planilla profesionales: se registra el
+// préstamo/adelanto una sola vez, el sistema genera el cronograma mensual
+// (la última cuota absorbe el redondeo) y la cuota del período se descuenta
+// AUTOMÁTICAMENTE en calcNeto — aparece en la boleta como línea propia.
+// Al guardar la planilla del mes, la cuota queda marcada como "descontada".
+// ════════════════════════════════════════════════════════════
+function _prestamosEmpresa(){ return (DB.prestamos||[]).filter(p=>p.empresaId===getEmpresa().id); }
+
+// Suma de cuotas pendientes de TODOS los préstamos activos del trabajador
+// para un mes/año. La consume calcNeto en cada cálculo de planilla.
+function _cuotaPrestamosMes(tId, mes, anio){
+  let total=0;
+  (DB.prestamos||[]).forEach(p=>{
+    if(p.tId!==tId || p.estado==='anulado') return;
+    (p.cronograma||[]).forEach(c=>{
+      if(c.mes===mes && c.anio===anio && c.estado!=='anulada') total+=(c.monto||0);
+    });
+  });
+  return Math.round(total*100)/100;
+}
+
+// Marca como "descontada" la cuota del mes al guardar la planilla, y cierra
+// el préstamo cuando todas sus cuotas quedaron descontadas.
+function _marcarCuotasDescontadas(tId, mes, anio){
+  (DB.prestamos||[]).forEach(p=>{
+    if(p.tId!==tId || p.estado==='anulado') return;
+    let cambio=false;
+    (p.cronograma||[]).forEach(c=>{
+      if(c.mes===mes && c.anio===anio && c.estado==='pendiente'){ c.estado='descontada'; cambio=true; }
+    });
+    if(cambio && (p.cronograma||[]).every(c=>c.estado!=='pendiente')) p.estado='cancelado';
+  });
+}
+
+// Genera el cronograma: cuotas iguales redondeadas a 2 decimales; la última
+// cuota absorbe la diferencia del redondeo para que la suma cuadre exacta.
+function _preGenerarCronograma(monto, nCuotas, mes1, anio1){
+  const cuotaBase=Math.floor((monto/nCuotas)*100)/100;
+  const cronograma=[];
+  let m=mes1, a=anio1, acumulado=0;
+  for(let i=1;i<=nCuotas;i++){
+    const esUltima=i===nCuotas;
+    const montoCuota=esUltima?Math.round((monto-acumulado)*100)/100:cuotaBase;
+    acumulado=Math.round((acumulado+montoCuota)*100)/100;
+    cronograma.push({numero:i, mes:m, anio:a, monto:montoCuota, estado:'pendiente'});
+    m++; if(m>12){m=1;a++;}
+  }
+  return cronograma;
+}
+
+function _prePrevisualizar(){
+  const cont=document.getElementById('pre-preview'); if(!cont) return;
+  const monto=parseFloat(document.getElementById('pre-monto').value)||0;
+  const n=Math.max(1,parseInt(document.getElementById('pre-cuotas').value)||1);
+  const t=(DB.trabajadores||[]).find(x=>x.id===document.getElementById('pre-trabajador').value);
+  if(!monto){ cont.innerHTML=''; return; }
+  const cuota=Math.floor((monto/n)*100)/100;
+  let html=`<div style="background:#f4f8fc;border:1px solid #d7e3f0;border-radius:8px;padding:10px 14px;font-size:13px;">
+    Cuota mensual aproximada: <b>S/ ${fmt(cuota)}</b> × ${n} cuota${n>1?'s':''} (la última ajusta el redondeo).`;
+  if(t && t.sueldo){
+    const pct=Math.round(cuota/t.sueldo*1000)/10;
+    html+=` Representa el <b>${pct}%</b> del sueldo básico (S/ ${fmt(t.sueldo)}).`;
+    if(pct>30) html+=` <span style="color:#c0392b;font-weight:700;">⚠️ Supera el 30% — considere más cuotas.</span>`;
+  }
+  html+='</div>';
+  cont.innerHTML=html;
+}
+
+function guardarPrestamo(){
+  const tId=document.getElementById('pre-trabajador').value;
+  const monto=parseFloat(document.getElementById('pre-monto').value)||0;
+  const n=Math.max(1,parseInt(document.getElementById('pre-cuotas').value)||1);
+  const fecha=document.getElementById('pre-fecha').value;
+  const mes1=parseInt(document.getElementById('pre-mes1').value);
+  const anio1=parseInt(document.getElementById('pre-anio1').value);
+  if(!tId){ alert('Seleccione el trabajador.'); return; }
+  if(monto<=0){ alert('Ingrese el monto del préstamo.'); return; }
+  if(!fecha){ alert('Ingrese la fecha de entrega del dinero.'); return; }
+  const idEdicion=document.getElementById('pre-id').value;
+  // Si se edita un préstamo con cuotas ya descontadas, no se regenera el
+  // cronograma completo para no perder el historial — se exige anular y crear
+  // uno nuevo, que es lo que hacen los sistemas de planilla.
+  if(idEdicion){
+    const prev=(DB.prestamos||[]).find(p=>p.id===idEdicion);
+    if(prev && (prev.cronograma||[]).some(c=>c.estado==='descontada')){
+      alert('Este préstamo ya tiene cuotas descontadas en planilla. Para cambiar sus condiciones, anúlelo y registre uno nuevo por el saldo.');
+      return;
+    }
+  }
+  const id=idEdicion||('PRE'+Date.now());
+  const reg={ id, empresaId:getEmpresa().id, tId,
+    tipo:document.getElementById('pre-tipo').value,
+    monto, nCuotas:n, fecha,
+    motivo:document.getElementById('pre-motivo').value.trim(),
+    estado:'activo',
+    cronograma:_preGenerarCronograma(monto,n,mes1,anio1) };
+  const idx=(DB.prestamos||[]).findIndex(p=>p.id===id);
+  if(idx>=0) DB.prestamos[idx]=reg; else DB.prestamos.push(reg);
+  guardarDB(); limpiarFormPrestamo(); renderPrestamos();
+}
+function limpiarFormPrestamo(){
+  ['pre-monto','pre-fecha','pre-motivo','pre-id'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('pre-cuotas').value='1';
+  document.getElementById('pre-tipo').value='prestamo';
+  const p=document.getElementById('pre-preview'); if(p) p.innerHTML='';
+}
+function editarPrestamo(id){
+  const p=(DB.prestamos||[]).find(x=>x.id===id); if(!p) return;
+  document.getElementById('pre-id').value=p.id;
+  document.getElementById('pre-trabajador').value=p.tId;
+  document.getElementById('pre-tipo').value=p.tipo;
+  document.getElementById('pre-monto').value=p.monto;
+  document.getElementById('pre-cuotas').value=p.nCuotas;
+  document.getElementById('pre-fecha').value=p.fecha;
+  if(p.cronograma&&p.cronograma[0]){
+    document.getElementById('pre-mes1').value=String(p.cronograma[0].mes);
+    document.getElementById('pre-anio1').value=String(p.cronograma[0].anio);
+  }
+  document.getElementById('pre-motivo').value=p.motivo||'';
+  _prePrevisualizar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function anularPrestamo(id){
+  const p=(DB.prestamos||[]).find(x=>x.id===id); if(!p) return;
+  if(!confirm('¿Anular este préstamo? Las cuotas pendientes dejarán de descontarse en planilla. Las ya descontadas se conservan como historial.')) return;
+  p.estado='anulado';
+  (p.cronograma||[]).forEach(c=>{ if(c.estado==='pendiente') c.estado='anulada'; });
+  guardarDB(); renderPrestamos();
+}
+function eliminarPrestamo(id){
+  const p=(DB.prestamos||[]).find(x=>x.id===id); if(!p) return;
+  if((p.cronograma||[]).some(c=>c.estado==='descontada')){
+    alert('No se puede eliminar: tiene cuotas ya descontadas en planilla (historial). Use "Anular".');
+    return;
+  }
+  if(!confirm('¿Eliminar este préstamo y su cronograma?')) return;
+  DB.prestamos=DB.prestamos.filter(x=>x.id!==id);
+  guardarDB(); renderPrestamos();
+}
+function renderPrestamos(){
+  const cont=document.getElementById('tabla-prestamos'); if(!cont) return;
+  const lista=_prestamosEmpresa().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  if(!lista.length){ cont.innerHTML='<p style="color:#888;font-size:13px;">Aún no hay préstamos ni adelantos registrados.</p>'; return; }
+  const nombreEstado={activo:'🟢 Activo',cancelado:'✅ Cancelado',anulado:'🚫 Anulado'};
+  cont.innerHTML=lista.map(p=>{
+    const t=(DB.trabajadores||[]).find(x=>x.id===p.tId)||{};
+    const descontado=(p.cronograma||[]).filter(c=>c.estado==='descontada').reduce((s,c)=>s+c.monto,0);
+    const saldo=Math.round((p.monto-descontado)*100)/100;
+    const filas=(p.cronograma||[]).map(c=>`<tr>
+      <td style="text-align:center;">${c.numero}</td>
+      <td>${MESES[c.mes]} ${c.anio}</td>
+      <td style="text-align:right;">S/ ${fmt(c.monto)}</td>
+      <td>${c.estado==='descontada'?'✅ Descontada':c.estado==='anulada'?'🚫 Anulada':'⏳ Pendiente'}</td>
+    </tr>`).join('');
+    return `<div style="border:1px solid #e3e6eb;border-radius:10px;padding:14px;margin-bottom:12px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <div>
+          <b>${t.apPat||'?'} ${t.apMat||''}, ${t.nombres||''}</b> — ${p.tipo==='adelanto'?'Adelanto de sueldo':'Préstamo'} de <b>S/ ${fmt(p.monto)}</b> en ${p.nCuotas} cuota${p.nCuotas>1?'s':''}
+          <span style="margin-left:8px;">${nombreEstado[p.estado]||p.estado}</span><br>
+          <span style="font-size:12px;color:#777;">Entregado el ${_fmtFechaDDMMAAAA(p.fecha)}${p.motivo?' · '+p.motivo:''} · Descontado: S/ ${fmt(descontado)} · <b>Saldo: S/ ${fmt(saldo)}</b></span>
+        </div>
+        <div>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="imprimirCronogramaPrestamo('${p.id}')">🖨️ Cronograma</button>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="editarPrestamo('${p.id}')">✏️</button>
+          ${p.estado==='activo'?`<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="anularPrestamo('${p.id}')">🚫 Anular</button>`:''}
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="eliminarPrestamo('${p.id}')">🗑️</button>
+        </div>
+      </div>
+      <details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12.5px;color:#1A3A5C;font-weight:600;">Ver cronograma de cuotas</summary>
+        <table class="tabla" style="margin-top:8px;"><thead><tr><th>N°</th><th>Período</th><th>Cuota</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>
+      </details>
+    </div>`;
+  }).join('');
+}
+
+// Documento imprimible: compromiso de descuento con cronograma y firmas —
+// el sustento que el trabajador firma autorizando el descuento por planilla.
+function imprimirCronogramaPrestamo(id){
+  const p=(DB.prestamos||[]).find(x=>x.id===id); if(!p) return;
+  const t=(DB.trabajadores||[]).find(x=>x.id===p.tId)||{};
+  const emp=DB.empresas.find(e=>e.id===p.empresaId)||getEmpresa();
+  const filas=(p.cronograma||[]).map(c=>`<tr><td style="text-align:center;">${c.numero}</td><td>${MESES[c.mes]} ${c.anio}</td><td style="text-align:right;">S/ ${fmt(c.monto)}</td></tr>`).join('');
+  const w=window.open('','_blank');
+  if(!w){ alert('Permita ventanas emergentes para imprimir.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cronograma de ${p.tipo==='adelanto'?'Adelanto':'Préstamo'}</title><style>
+    html,body{margin:0;background:#fff;font-family:Arial,sans-serif;}
+    .doc{max-width:720px;margin:0 auto;padding:44px 36px;font-size:12.5px;color:#111;line-height:1.55;}
+    .doc table{width:100%;border-collapse:collapse;margin:10px 0;}
+    .doc td,.doc th{border:1px solid #bbb;padding:6px 10px;font-size:12px;}
+    .doc th{background:#eef2f7;}
+    .noprint{text-align:center;padding:12px;}
+    @media print{ .noprint{display:none;} @page{size:A4 portrait;margin:16mm;} }
+  </style></head><body>
+  <div class="noprint"><button onclick="window.print()" style="background:#1A3A5C;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button></div>
+  <div class="doc">
+    <h2 style="text-align:center;margin:0 0 18px;">COMPROMISO DE DESCUENTO POR PLANILLA<br><span style="font-size:14px;font-weight:400;">${p.tipo==='adelanto'?'ADELANTO DE REMUNERACIÓN':'PRÉSTAMO AL TRABAJADOR'}</span></h2>
+    <p style="text-align:justify;">Conste por el presente documento que <b>${emp.razon||'—'}</b>, con RUC <b>${emp.ruc||'—'}</b>, ha otorgado a el(la) trabajador(a) <b>${t.apPat||''} ${t.apMat||''}, ${t.nombres||''}</b>, identificado(a) con ${t.tipoDoc||'DNI'} N° <b>${t.doc||'—'}</b>, ${p.tipo==='adelanto'?'un adelanto de su remuneración':'un préstamo'} por la suma de <b>S/ ${fmt(p.monto)}</b>, entregado el ${_fmtFechaDDMMAAAA(p.fecha)}${p.motivo?', con motivo de: '+p.motivo:''}.</p>
+    <p style="text-align:justify;">El(la) trabajador(a) <b>autoriza expresamente</b> que dicho importe le sea descontado de sus remuneraciones mensuales por planilla, conforme al siguiente cronograma de ${p.nCuotas} cuota${p.nCuotas>1?'s':''}:</p>
+    <table><thead><tr><th style="width:60px;">Cuota</th><th>Período de descuento</th><th style="width:140px;">Importe</th></tr></thead>
+      <tbody>${filas}</tbody>
+      <tfoot><tr><th colspan="2" style="text-align:right;">TOTAL</th><th style="text-align:right;">S/ ${fmt(p.monto)}</th></tr></tfoot></table>
+    <p style="text-align:justify;">En caso de cese del vínculo laboral antes de la cancelación total, el(la) trabajador(a) autoriza que el saldo pendiente sea descontado de su liquidación de beneficios sociales, hasta donde ésta alcance.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:90px;text-align:center;">
+      <div><div style="border-top:1px solid #666;padding-top:6px;"><b>${t.apPat||''} ${t.apMat||''}, ${t.nombres||''}</b><br><span style="font-size:11px;">${t.tipoDoc||'DNI'}: ${t.doc||'—'} — Trabajador(a)</span></div></div>
+      <div><div style="border-top:1px solid #666;padding-top:6px;"><b>${(emp.razon||'').toUpperCase()}</b><br><span style="font-size:11px;">RUC: ${emp.ruc||'—'} — Empleador</span></div></div>
+    </div>
+  </div></body></html>`);
+  w.document.close();
+}
+
+function inicializarModuloPrestamos(){
+  poblarSelect('pre-trabajador');
+  const selM=document.getElementById('pre-mes1'), selA=document.getElementById('pre-anio1');
+  if(selM && !selM.options.length){
+    selM.innerHTML=MESES.map((n,i)=>i?`<option value="${i}">${n}</option>`:'').join('');
+    const a=new Date().getFullYear();
+    selA.innerHTML=[a-1,a,a+1,a+2].map(x=>`<option value="${x}">${x}</option>`).join('');
+    selM.value=String(window._periodoGlobal?window._periodoGlobal.mes:new Date().getMonth()+1);
+    selA.value=String(window._periodoGlobal?window._periodoGlobal.anio:a);
+  }
+  renderPrestamos();
 }
 
 // ════════════════════════════════════════════════════════════
