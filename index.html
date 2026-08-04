@@ -1658,7 +1658,7 @@ function _doLogout(){
   </div>
   <div id="calc-tabs-content">
   <div class="tab-content active" id="calc-tab-individual">
-  <div class="alert alert-info">ℹ️ El cálculo toma como base los <b>conceptos asignados</b> al trabajador en "Conceptos por Trabajador". Si no tiene conceptos asignados, o si tiene conceptos pero ninguno es su <b>Remuneración Básica</b>, se agrega automáticamente el sueldo configurado en su ficha como ingreso base.</div>
+  <div class="alert alert-info">ℹ️ El cálculo toma como base los <b>conceptos asignados</b> al trabajador en "Conceptos por Trabajador". Si no tiene conceptos asignados, o si tiene conceptos pero ninguno es su <b>Remuneración Básica</b>, se agrega automáticamente el sueldo configurado en su ficha como ingreso base. Un trabajador <b>cesado</b> solo aparece en este listado para los períodos hasta el mes de su cese (inclusive); en períodos posteriores deja de mostrarse aquí.</div>
   <div class="card">
     <div class="card-title">⚙️ Parámetros del Período</div>
     <div class="form-grid">
@@ -5124,8 +5124,8 @@ function irPagina(id){
     contratos:()=>{poblarSelect('contrato-trabajador');renderContratos();},
     asistencia:()=>renderListaAsistenciaTrab(),
     conceptos:()=>renderListaConceptosTrab(),
-    calcular:()=>{poblarSelect('calc-trabajador');poblarSelect('liq-trabajador');poblarSelect('cert-trabajador');poblarSelect('cts2-trabajador');poblarSelect('ren-trabajador');renderLiquidaciones();},
-    boletas:()=>poblarSelect('bol-trabajador'),
+    calcular:()=>{poblarSelect('calc-trabajador',true);poblarSelect('liq-trabajador');poblarSelect('cert-trabajador');poblarSelect('cts2-trabajador');poblarSelect('ren-trabajador');renderLiquidaciones();},
+    boletas:()=>poblarSelect('bol-trabajador',true),
     vacaciones:()=>{poblarSelect('vacc-trabajador');renderPlanillaVacaciones();renderVacaciones();},
     cts:()=>{renderBloqueoMesCTS();poblarSelect('ctsl-trabajador');renderPlanillaCTS();renderCTS();},
     gratificaciones:()=>{renderBloqueoMesGratificaciones();poblarSelect('gratb-trabajador');renderPlanillaGratificaciones();renderGratificaciones();},
@@ -5202,7 +5202,9 @@ function cambiarEmpresa(idx){
       if(selectId.includes('trabajadores') && selectId!=='contrato-trabajador' && selectId!=='bol-trabajador'){
         poblarSelectMultiple(selectId);
       } else {
-        poblarSelect(selectId);
+        // calc-trabajador y bol-trabajador son cálculos mensuales: se filtran
+        // por vigencia en el período global (ver poblarSelect/_trabajadorVigenteEnPeriodo)
+        poblarSelect(selectId, selectId==='calc-trabajador'||selectId==='bol-trabajador');
       }
     }
   });
@@ -5519,10 +5521,36 @@ function eliminarEmpresa(i){
 // ══════════════════════════════════════════════════════════════
 // TRABAJADORES
 // ══════════════════════════════════════════════════════════════
-function poblarSelect(selectId){
+// Devuelve true si el trabajador ya había ingresado y aún NO había cesado
+// durante el mes/año indicados (es decir, si estaba vigente en ese período).
+// Si no se pasa mes/anio, no filtra por fecha (comportamiento anterior).
+function _trabajadorVigenteEnPeriodo(t, mes, anio){
+  if(mes==null || anio==null) return true;
+  if(t.ingreso){
+    const [aI,mI]=String(t.ingreso).split('-').map(Number);
+    if(aI && mI && (anio<aI || (anio===aI && mes<mI))) return false; // aún no había ingresado
+  }
+  if(t.cese){
+    const [aC,mC]=String(t.cese).split('-').map(Number);
+    if(aC && mC && (anio>aC || (anio===aC && mes>mC))) return false; // ya había cesado antes de este período
+  }
+  return true;
+}
+// filtrarPorPeriodo=true → solo incluye trabajadores vigentes en window._periodoGlobal
+// (usado por los selectores de Cálculo Individual y Boletas, que son cálculos
+// mensuales; un trabajador cesado en un mes anterior no debe poder calcularse
+// ni generar boleta en un período posterior a su cese).
+function poblarSelect(selectId, filtrarPorPeriodo){
   const sel=document.getElementById(selectId);if(!sel)return;
-  const trabs=getTrabajadoresActuales();
+  const valorPrevio=sel.value;
+  let trabs=getTrabajadoresActuales();
+  if(filtrarPorPeriodo){
+    const pg=window._periodoGlobal;
+    const mes=pg?pg.mes:null, anio=pg?pg.anio:null;
+    trabs=trabs.filter(t=>_trabajadorVigenteEnPeriodo(t,mes,anio));
+  }
   sel.innerHTML=trabs.length?trabs.map(t=>`<option value="${t.id}">${t.apPat} ${t.apMat}, ${t.nombres}</option>`).join(''):'<option value="">— Sin trabajadores —</option>';
+  if(trabs.some(t=>t.id===valorPrevio)) sel.value=valorPrevio;
 }
 
 function poblarSelectMultiple(selectId){
@@ -6085,6 +6113,14 @@ function guardarTrabajador(){
   if(idx>=0 && DB.trabajadores[idx].comisionAfpNet!=null) trab.comisionAfpNet = DB.trabajadores[idx].comisionAfpNet;
   if(idx>=0)DB.trabajadores[idx]=trab;else DB.trabajadores.push(trab);
   guardarDB();cerrarModal('modal-trabajador');renderTrabajadores();actualizarDashboard();
+  // Refrescar de inmediato los selectores de Cálculo Individual y Boletas: si el
+  // trabajador que se acaba de guardar quedó cesado (o recontratado), su
+  // disponibilidad en esos combos para el período actual puede haber cambiado.
+  if(typeof poblarSelect==='function'){
+    poblarSelect('calc-trabajador', true);
+    poblarSelect('bol-trabajador', true);
+  }
+  if(document.getElementById('calc-tab-individual') && document.getElementById('calc-tab-individual').classList.contains('active') && typeof recalcular==='function') recalcular();
   alert('✅ Trabajador guardado: '+apPat+', '+nombres);
 }
 // ══════════════════════════════════════════════════════════════
@@ -13940,6 +13976,14 @@ function resetConfig(){
     });
 
     cerrarModal('modal-periodo');
+
+    // Refrescar los selectores de trabajador de Cálculo Individual y Boletas para
+    // que dejen de listar (o vuelvan a listar) trabajadores cesados/aún-no-ingresados
+    // según el nuevo período seleccionado, ANTES de recalcular.
+    if(typeof poblarSelect==='function'){
+      poblarSelect('calc-trabajador', true);
+      poblarSelect('bol-trabajador', true);
+    }
 
     // Recalcular dashboard si disponible
     if(typeof actualizarDashboard === 'function') actualizarDashboard();
