@@ -12367,8 +12367,13 @@ function _tregRegimenPensionario(pension){
 }
 
 function generarArchivosTRegistro(){
-  const trabs=getTrabajadoresActuales();
-  if(!trabs.length){ alert('No hay trabajadores activos.'); return; }
+  const mes=parseInt(document.getElementById('treg-mes').value);
+  const anio=parseInt(document.getElementById('treg-anio').value);
+  // Solo trabajadores vigentes en el período seleccionado: un trabajador ya
+  // cesado en un mes anterior no debe declararse en el T-Registro (Alta) de
+  // un período posterior a su cese.
+  const trabs=getTrabajadoresActuales().filter(t=>_trabajadorVigenteEnPeriodo(t,mes,anio));
+  if(!trabs.length){ alert('No hay trabajadores activos en este período.'); return; }
   const emp=getEmpresa();
 
   const lineasIde=[], lineasTra=[], lineasPer=[];
@@ -12464,7 +12469,9 @@ function generarArchivosPLAME(){
   const anio=parseInt(document.getElementById('plame-anio').value);
   if(!mes||!anio){ alert('Seleccione el período de planilla (botón "📅 Período" del encabezado).'); return; }
   const emp=getEmpresa();
-  const trabs=getTrabajadoresActuales();
+  // Solo trabajadores vigentes en el período: uno que ya cesó en un mes
+  // anterior a éste no debe incluirse en el PLAME Mensual del período actual.
+  const trabs=getTrabajadoresActuales().filter(t=>_trabajadorVigenteEnPeriodo(t,mes,anio));
   if(!trabs.length){ alert('No hay trabajadores activos en este período.'); return; }
 
   const lineasRem=[], lineasJor=[], lineasToc=[];
@@ -12748,8 +12755,11 @@ function generarArchivoAFP(){
   const anio=document.getElementById('afp-anio').value;
   const tipo=document.getElementById('afp-tipo').value;
   const emp=getEmpresa();const cfg=getConfig();
-  const trabs=getTrabajadoresActuales().filter(t=>t.pension==='afp');
-  if(!trabs.length){alert('No hay trabajadores con AFP en esta empresa');return;}
+  // Solo trabajadores vigentes en el período seleccionado: si ya cesó en un
+  // mes anterior (y no fue en éste), no corresponde declararlo ni generarle
+  // remuneración asegurable en AFP Net para este período.
+  const trabs=getTrabajadoresActuales().filter(t=>t.pension==='afp' && _trabajadorVigenteEnPeriodo(t,parseInt(mes),parseInt(anio)));
+  if(!trabs.length){alert('No hay trabajadores con AFP vigentes en este período');return;}
   const cfg2=cfg.comisiones||{habitat:1.47,integra:1.55,prima:1.60,profuturo:1.69};
   const AFP_COD={habitat:'HA',horizonte:'HO',union_vida:'NV',integra:'IN',profuturo:'PR',prima:'RI'};
   const resumen={};
