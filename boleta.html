@@ -20,76 +20,67 @@
   Se sube tal cual al repositorio, junto al index.html que ya hay.
 -->
 <style>
-  :root{ --tinta:#1b2a39; --suave:#5d6c7b; --linea:#c9d4e0; --azul:#15395b;
-         --verde:#157347; --papel:#fff; }
+  /* Los mismos valores que htmlBoleta() del sistema, para que el
+     documento que ve el trabajador sea el mismo que el de pantalla. */
+  :root{ --azul:#1A3A5C; --suave:#666; --linea:#ddd; }
   *{box-sizing:border-box}
-  body{margin:0;padding:16px 12px 48px;background:#eef2f7;color:var(--tinta);
+  body{margin:0;padding:16px 12px 48px;background:#eef2f7;color:#222;
        font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-       font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
-  .hoja{max-width:760px;margin:0 auto;background:var(--papel);
-        border:1px solid var(--linea);border-radius:6px;overflow:hidden;
-        box-shadow:0 2px 16px rgba(20,40,70,.10)}
-  .cab{background:var(--azul);color:#fff;padding:13px 18px;
-       -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .cab h1{margin:0;font-size:15px;letter-spacing:.4px;text-transform:uppercase}
-  .cab .per{opacity:.9;font-size:12px;margin-top:1px}
-  .cuerpo{padding:16px 18px 20px}
-  .emp{font-weight:700;font-size:14px;text-transform:uppercase}
-  .emp-d{color:var(--suave);font-size:11.5px;margin:1px 0 14px}
-  .datos{display:grid;grid-template-columns:1fr 1fr;gap:1px 20px;
-         border:1px solid var(--linea);border-radius:4px;padding:9px 12px;
-         margin-bottom:14px;background:#f8fafc;
-         -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .dato{display:flex;gap:6px;font-size:11.8px;padding:1.5px 0;min-width:0}
-  .dato .k{color:var(--suave);white-space:nowrap}
-  .dato .v{font-weight:600;overflow-wrap:anywhere}
-  table{width:100%;border-collapse:collapse;margin-bottom:12px}
-  th{background:var(--azul);color:#fff;font-size:10.5px;letter-spacing:.5px;
-     text-transform:uppercase;padding:6px 8px;text-align:left;font-weight:700;
-     -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  th.m,td.m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-  td{padding:5px 8px;border-bottom:1px solid #e6edf4;font-size:12px}
-  tr.tot td{font-weight:700;background:#eef3f8;border-top:1.5px solid var(--tinta);
-            border-bottom:1.5px solid var(--tinta);
+       font-size:13px;-webkit-text-size-adjust:100%}
+  .hoja{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--linea);
+        overflow:hidden;box-shadow:0 2px 16px rgba(20,40,70,.10)}
+  .b-header{background:var(--azul);color:#fff;padding:14px 18px;
             -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .neto{background:var(--verde);color:#fff;border-radius:4px;padding:11px 16px;
-        display:flex;justify-content:space-between;align-items:center;gap:12px;
-        -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .neto span{font-size:12px;letter-spacing:.7px;text-transform:uppercase}
-  .neto b{font-size:19px;font-variant-numeric:tabular-nums}
-  .firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
-  .firma{text-align:center}
-  .firma .ln{border-top:1px solid var(--tinta);margin-bottom:5px}
-  .firma .et{font-size:10.5px;color:var(--suave);text-transform:uppercase;
-             letter-spacing:.4px}
-  .acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .b-empresa{font-size:16px;font-weight:800}
+  .b-ruc{font-size:11px;opacity:.8}
+  .b-titulo{text-align:center;background:#1a3a5c;color:#fff;font-size:13px;
+            font-weight:700;padding:8px;letter-spacing:1px;
+            -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .b-info{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linea)}
+  .b-blk{padding:10px 14px}
+  .b-dato{display:flex;justify-content:space-between;gap:10px;font-size:11px;padding:2px 0}
+  .b-dato .k{color:var(--suave);white-space:nowrap}
+  .b-dato .v{font-weight:700;text-align:right;overflow-wrap:anywhere}
+  .b-tabla{width:100%;border-collapse:collapse;font-size:11px}
+  .b-tabla th{background:#e8f0fb;color:var(--azul);padding:6px 10px;text-align:left;
+              font-size:10px;font-weight:800;
+              -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .b-tabla td{padding:5px 10px;border-bottom:1px solid #f0f0f0}
+  .b-tabla .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .b-total{background:#e8f0fb;font-weight:800;
+           -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .b-neto{background:var(--azul);color:#fff;text-align:center;padding:12px;
+          font-size:16px;font-weight:800;
+          -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .b-firmas{display:grid;grid-template-columns:1fr 1fr;padding:40px 26px 34px;
+            gap:54px;font-size:11px;color:#555}
+  /* Sitio real para firmar a mano encima de la raya: 140px son unos
+     3.7 cm en papel, que es lo que ocupa una firma corriente. */
+  .b-linea{border-top:1px solid #999;margin-top:140px;padding-top:8px;text-align:center}
+  .b-linea b{display:block;color:#222}
+  .b-nota-ap{font-size:10px;color:var(--suave);padding:4px 10px 10px}
+  .acc{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 18px}
   .btn{flex:1 1 180px;text-align:center;text-decoration:none;cursor:pointer;
        border-radius:7px;padding:12px 14px;font-size:13.5px;font-weight:700;
-       border:1.5px solid var(--azul);background:#fff;color:var(--azul);
-       font-family:inherit}
+       border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-family:inherit}
   .btn.p{background:var(--azul);color:#fff}
-  .nota{color:var(--suave);font-size:11px;margin-top:14px;line-height:1.55}
-  .aviso{color:#b3261e;font-size:11.5px;margin-top:10px;font-weight:600}
+  .nota{color:var(--suave);font-size:11px;padding:0 18px 18px;line-height:1.55}
+  .aviso{color:#b3261e;font-size:11.5px;font-weight:700;padding:8px 18px 0}
   .err{max-width:520px;margin:60px auto;background:#fff;border-radius:12px;
        padding:34px 26px;text-align:center;box-shadow:0 2px 18px rgba(20,40,70,.10)}
   .err h1{font-size:18px;color:#b3261e;margin:14px 0 8px}
   .err p{color:var(--suave);font-size:13.5px;margin:0 auto;max-width:390px}
-  @media (max-width:560px){
-    .datos{grid-template-columns:1fr}
-    .firmas{gap:28px;margin-top:38px}
-  }
-  /* Los navegadores no imprimen fondos salvo que se les pida, y por
-     defecto heredan la orientacion de la ultima impresion: de ahi que
-     saliera apaisada y en gris. Aqui se fija A4 vertical y se obliga a
-     respetar los colores. */
+  @media (max-width:560px){ .b-info{grid-template-columns:1fr} .b-firmas{gap:22px} }
+  /* El navegador hereda la orientacion de la ultima impresion y no
+     imprime fondos salvo que se le pida: de ahi que saliera apaisada
+     y en gris. */
   @page{ size:A4 portrait; margin:12mm; }
   @media print{
-    body{background:#fff;padding:0;font-size:11.5px;
+    body{background:#fff;padding:0;
          -webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .hoja{box-shadow:none;border:none;max-width:100%;border-radius:0}
+    .hoja{box-shadow:none;border:none;max-width:100%}
     .acc,.nota{display:none !important}
-    .cuerpo{padding:0}
-    .hoja,table,.datos,.neto,.firmas{page-break-inside:avoid}
+    .hoja,.b-tabla,.b-info,.b-neto,.b-firmas{page-break-inside:avoid}
   }
 </style>
 </head>
@@ -108,16 +99,22 @@
   // porque cambiaria el significado de los enlaces ya repartidos.
   var COD_ING = ['Remuneraci\u00f3n B\u00e1sica', 'Asignaci\u00f3n Familiar',
     'Horas Extras 25%', 'Horas Extras 35%', 'Otros Ingresos'];
-  var COD_DES = ['AFP 10%', 'ONP 13%', 'Comisi\u00f3n AFP', 'Prima Seguro AFP',
-    'Retenci\u00f3n Renta 5ta', 'Adelanto', 'Cuota de Pr\u00e9stamo',
-    'Retenci\u00f3n Judicial', 'Otros Descuentos'];
+  var COD_DES = ['Aporte AFP 10%', 'ONP 13%', 'Comisi\u00f3n AFP',
+    'Prima Seguro AFP (1.37%)', 'Retenci\u00f3n Renta 5ta Cat.', 'Adelanto de Sueldo',
+    'Cuota Pr\u00e9stamo/Adelanto (cronograma)',
+    'Retenci\u00f3n Judicial / Pensi\u00f3n de Alimentos', 'Otros Descuentos'];
   var COD_APO = ['EsSalud 9%', 'SIS-Microempresa', 'SCTR Pensiones',
     'SCTR Salud', 'Seguro Vida Ley'];
 
   // Una etiqueta por posicion del array "t", en el mismo orden que las
   // pone boleta_en_enlace.js. Si se anade un campo, va al final de las dos.
-  var ET = ['Trabajador:', 'Documento:', 'Cargo:', '\u00c1rea:', 'Fecha Ingreso:',
+  // Una etiqueta por posicion del array "t", en el mismo orden que las
+  // pone boleta_en_enlace.js. Campo nuevo: SIEMPRE al final de las dos.
+  // Las seis primeras van en la columna izquierda y las tres ultimas en
+  // la derecha, igual que htmlBoleta().
+  var ET = ['Trabajador:', 'Tipo Doc.:', 'Cargo:', '\u00c1rea:', 'Fecha Ingreso:',
     'Jornada:', 'R\u00e9gimen:', 'Sistema Pensionario:', 'Seguro de Salud:'];
+  var IZQ = 6;
 
   function esc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -178,6 +175,16 @@
     return Math.round(s * 100) / 100;
   }
 
+  // El sistema escribe "—" donde no hay dato, en vez de esconder la fila.
+  function bloque(tr, desde, hasta) {
+    var h = '';
+    for (var k = desde; k < hasta && k < ET.length; k++) {
+      h += '<div class="b-dato"><span class="k">' + ET[k] + '</span>' +
+           '<span class="v">' + (tr[k] ? esc(tr[k]) : '\u2014') + '</span></div>';
+    }
+    return h;
+  }
+
   // Ingresos y descuentos uno al lado del otro, como la boleta del sistema.
   function dosColumnas(ing, des) {
     var n = Math.max(ing.length, des.length), h = '';
@@ -193,7 +200,8 @@
 
   function pintar(b) {
     var emp = b.e || [], tr = b.t || [];
-    var per = b.p || [], periodo = (MESES[per[0]] || '') + ' ' + (per[1] || '');
+    var per = b.p || [];
+    var periodo = String(MESES[per[0]] || '').toUpperCase() + ' ' + (per[1] || '');
     var ing = b.i || [], des = b.d || [], apo = b.a || [];
     var ti = suma(ing), td = suma(des), ta = suma(apo);
     var neto = Math.round((Number(b.n) || 0) * 100) / 100;
@@ -201,25 +209,16 @@
 
     document.title = 'Boleta de Pago - ' + periodo;
 
-    var datos = '';
-    for (var k = 0; k < ET.length; k++) {
-      if (!ET[k] || !tr[k]) continue;
-      datos += '<div class="dato"><span class="k">' + ET[k] +
-               '</span><span class="v">' + esc(tr[k]) + '</span></div>';
-    }
-
     var aportes = '';
     if (apo.length) {
-      aportes = '<table><tr><th colspan="2">Aportes del empleador</th>' +
-        '<th class="m" style="width:16%"></th><th style="width:34%"></th></tr>';
+      aportes = '<tr><th colspan="2">APORTES DEL EMPLEADOR</th>' +
+                '<th colspan="2"></th></tr>';
       for (var j = 0; j < apo.length; j++) {
-        aportes += '<tr><td colspan="2">' + esc(apo[j][0]) + '</td>' +
-          '<td class="m">' + sol(apo[j][1]) + '</td><td></td></tr>';
+        aportes += '<tr><td>' + esc(apo[j][0]) + '</td><td class="m">' +
+          sol(apo[j][1]) + '</td><td></td><td></td></tr>';
       }
-      aportes += '<tr class="tot"><td colspan="2">TOTAL APORTES</td>' +
-        '<td class="m">' + sol(ta) + '</td><td></td></tr></table>' +
-        '<div class="nota" style="margin:-6px 0 12px">Los aportes del ' +
-        'empleador no se descuentan de su remuneraci\u00f3n.</div>';
+      aportes += '<tr class="b-total"><td>TOTAL APORTES</td><td class="m">' +
+        sol(ta) + '</td><td></td><td></td></tr>';
     }
 
     var acuse = '', correo = emp[2] || '';
@@ -235,40 +234,46 @@
 
     document.getElementById('salida').innerHTML =
       '<div class="hoja">' +
-        '<div class="cab"><h1>Boleta de Pago de Remuneraciones</h1>' +
-          '<div class="per">' + esc(periodo) + '</div></div>' +
-        '<div class="cuerpo">' +
-          '<div class="emp">' + esc(emp[0] || '') + '</div>' +
-          '<div class="emp-d">' + (emp[1] ? 'RUC ' + esc(emp[1]) : '') +
-            (emp[4] ? ' &nbsp;&middot;&nbsp; ' + esc(emp[4]) : '') + '</div>' +
-          '<div class="datos">' + datos + '</div>' +
-          '<table><tr><th style="width:34%">Ingresos</th>' +
-            '<th class="m" style="width:16%">Importe</th>' +
-            '<th style="width:34%">Descuentos del trabajador</th>' +
-            '<th class="m" style="width:16%">Importe</th></tr>' +
-            dosColumnas(ing, des) +
-            '<tr class="tot"><td>TOTAL INGRESOS</td><td class="m">' + sol(ti) +
-            '</td><td>TOTAL DESCUENTOS</td><td class="m">' + sol(td) +
-            '</td></tr></table>' +
-          aportes +
-          '<div class="neto"><span>Neto a pagar</span><b>' + sol(neto) + '</b></div>' +
-          (descuadre ? '<div class="aviso">Aviso: el neto indicado (' + sol(neto) +
-            ') no coincide con ingresos menos descuentos (' + sol(ti - td) +
-            '). Consulte con su empleador.</div>' : '') +
-          '<div class="firmas">' +
-            '<div class="firma"><div class="ln"></div>' +
-              '<div class="et">Empleador</div></div>' +
-            '<div class="firma"><div class="ln"></div>' +
-              '<div class="et">' + esc(tr[0] || 'Trabajador') + '</div></div>' +
-          '</div>' +
-          '<div class="acc">' + acuse +
-            '<button class="btn" onclick="window.print()">\u2399 Imprimir o guardar PDF</button>' +
-          '</div>' +
-          '<div class="nota">Documento emitido por su empleador conforme al ' +
-            'D.S. 009-2011-TR. Para guardarlo como PDF use Imprimir y elija ' +
-            '"Guardar como PDF" como destino.' +
-            (emp[3] ? ' Consultas: ' + esc(emp[3]) + '.' : '') + '</div>' +
+        '<div class="b-header">' +
+          '<div class="b-empresa">' + esc(emp[0] || '') + '</div>' +
+          '<div class="b-ruc">RUC: ' + esc(emp[1] || '') +
+            '</div>' +
         '</div>' +
+        '<div class="b-titulo">BOLETA DE PAGO DE REMUNERACIONES \u2014 PER\u00cdODO: ' +
+          esc(periodo) + '</div>' +
+        '<div class="b-info">' +
+          '<div class="b-blk">' + bloque(tr, 0, IZQ) + '</div>' +
+          '<div class="b-blk">' + bloque(tr, IZQ, ET.length) + '</div>' +
+        '</div>' +
+        '<table class="b-tabla">' +
+          '<tr><th style="width:34%">INGRESOS</th>' +
+            '<th class="m" style="width:16%">IMPORTE</th>' +
+            '<th style="width:34%">DESCUENTOS TRABAJADOR</th>' +
+            '<th class="m" style="width:16%">IMPORTE</th></tr>' +
+          dosColumnas(ing, des) +
+          '<tr class="b-total"><td>TOTAL INGRESOS</td><td class="m">' + sol(ti) +
+            '</td><td>TOTAL DESCUENTOS</td><td class="m">' + sol(td) + '</td></tr>' +
+          aportes +
+        '</table>' +
+        (apo.length ? '<div class="b-nota-ap">Los aportes del empleador no se ' +
+          'descuentan de su remuneraci\u00f3n.</div>' : '') +
+        '<div class="b-neto">NETO A PAGAR: ' + sol(neto) + '</div>' +
+        (descuadre ? '<div class="aviso">Aviso: el neto indicado no coincide con ' +
+          'ingresos menos descuentos (' + sol(ti - td) +
+          '). Consulte con su empleador.</div>' : '') +
+        '<div class="b-firmas">' +
+          '<div class="b-linea"><b>' + esc(tr[0] || '') + '</b>' +
+            esc(tr[1] || '') + '</div>' +
+          '<div class="b-linea"><b>' + esc(emp[0] || '') + '</b>' +
+            (emp[1] ? 'RUC: ' + esc(emp[1]) : '') + '</div>' +
+        '</div>' +
+        '<div class="acc">' + acuse +
+          '<button class="btn" onclick="window.print()">\u2399 Imprimir o guardar PDF</button>' +
+        '</div>' +
+        '<div class="nota">Documento emitido por su empleador conforme al ' +
+          'D.S. 009-2011-TR. Para guardarlo como PDF use Imprimir y elija ' +
+          '"Guardar como PDF" como destino.' +
+          (emp[3] ? ' Consultas: ' + esc(emp[3]) + '.' : '') + '</div>' +
       '</div>';
   }
 
