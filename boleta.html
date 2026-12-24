@@ -8,60 +8,88 @@
 <!--
   BOLETA DE PAGO - pagina publica
   ================================
-  Esta pagina NO consulta ninguna base de datos ni servidor. La boleta
-  viaja dentro del propio enlace, en el fragmento (#b=...), que el
-  navegador nunca envia al servidor. Por eso funciona en GitHub Pages
-  o en cualquier hosting estatico, sin costo y sin mantenimiento.
+  NO consulta ninguna base de datos ni servidor. La boleta viaja dentro
+  del propio enlace, en el fragmento (#b=...), que el navegador nunca
+  envia al servidor. Por eso funciona en GitHub Pages o en cualquier
+  hosting estatico, sin costo y sin mantenimiento.
 
-  Se sube tal cual al repositorio, junto al index.html que ya hay. No
-  reemplaza a nada: el sistema enlaza a .../boleta.html
+  Reproduce el MISMO documento que htmlBoleta() del sistema: datos del
+  trabajador, ingresos y descuentos en dos columnas, aportes del
+  empleador, neto y firmas.
+
+  Se sube tal cual al repositorio, junto al index.html que ya hay.
 -->
 <style>
-  :root{
-    --tinta:#1c2b3a; --suave:#5b6b7c; --linea:#dfe6ee;
-    --fondo:#eef2f7; --papel:#fff; --azul:#15395b; --verde:#1a7a4a;
-  }
+  :root{ --tinta:#1b2a39; --suave:#5d6c7b; --linea:#c9d4e0; --azul:#15395b;
+         --verde:#157347; --papel:#fff; }
   *{box-sizing:border-box}
-  body{margin:0;padding:18px 14px 40px;background:var(--fondo);color:var(--tinta);
+  body{margin:0;padding:16px 12px 48px;background:#eef2f7;color:var(--tinta);
        font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-       font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
-  .hoja{max-width:620px;margin:0 auto;background:var(--papel);border-radius:14px;
-        box-shadow:0 2px 18px rgba(20,40,70,.10);overflow:hidden}
-  .cab{background:var(--azul);color:#fff;padding:18px 22px}
-  .cab h1{margin:0;font-size:17px;letter-spacing:.3px}
-  .cab .per{opacity:.85;font-size:13px;margin-top:2px}
-  .cuerpo{padding:20px 22px 24px}
-  .emp{font-weight:700;font-size:15px}
-  .ruc{color:var(--suave);font-size:13px;margin-bottom:16px}
-  .ficha{background:#f6f9fc;border:1px solid var(--linea);border-radius:10px;
-         padding:13px 15px;margin-bottom:20px}
-  .ficha .nom{font-weight:700;font-size:15.5px}
-  .ficha .det{color:var(--suave);font-size:13px;margin-top:3px}
-  h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--suave);
-     margin:20px 0 7px;font-weight:700}
-  table{width:100%;border-collapse:collapse}
-  td{padding:7px 0;border-bottom:1px solid var(--linea);vertical-align:top}
-  td.m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
-  tr.tot td{font-weight:700;border-bottom:2px solid var(--tinta)}
-  .neto{display:flex;justify-content:space-between;align-items:center;gap:12px;
-        background:var(--verde);color:#fff;border-radius:11px;
-        padding:15px 18px;margin-top:22px}
-  .neto span{font-size:13px;letter-spacing:.6px;text-transform:uppercase;opacity:.92}
-  .neto b{font-size:22px;font-variant-numeric:tabular-nums}
-  .acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-  .btn{flex:1 1 170px;text-align:center;text-decoration:none;cursor:pointer;
-       border-radius:9px;padding:12px 14px;font-size:14px;font-weight:700;
-       border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-family:inherit}
+       font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
+  .hoja{max-width:760px;margin:0 auto;background:var(--papel);
+        border:1px solid var(--linea);border-radius:6px;overflow:hidden;
+        box-shadow:0 2px 16px rgba(20,40,70,.10)}
+  .cab{background:var(--azul);color:#fff;padding:13px 18px;
+       -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cab h1{margin:0;font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+  .cab .per{opacity:.9;font-size:12px;margin-top:1px}
+  .cuerpo{padding:16px 18px 20px}
+  .emp{font-weight:700;font-size:14px;text-transform:uppercase}
+  .emp-d{color:var(--suave);font-size:11.5px;margin:1px 0 14px}
+  .datos{display:grid;grid-template-columns:1fr 1fr;gap:1px 20px;
+         border:1px solid var(--linea);border-radius:4px;padding:9px 12px;
+         margin-bottom:14px;background:#f8fafc;
+         -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .dato{display:flex;gap:6px;font-size:11.8px;padding:1.5px 0;min-width:0}
+  .dato .k{color:var(--suave);white-space:nowrap}
+  .dato .v{font-weight:600;overflow-wrap:anywhere}
+  table{width:100%;border-collapse:collapse;margin-bottom:12px}
+  th{background:var(--azul);color:#fff;font-size:10.5px;letter-spacing:.5px;
+     text-transform:uppercase;padding:6px 8px;text-align:left;font-weight:700;
+     -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  th.m,td.m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td{padding:5px 8px;border-bottom:1px solid #e6edf4;font-size:12px}
+  tr.tot td{font-weight:700;background:#eef3f8;border-top:1.5px solid var(--tinta);
+            border-bottom:1.5px solid var(--tinta);
+            -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .neto{background:var(--verde);color:#fff;border-radius:4px;padding:11px 16px;
+        display:flex;justify-content:space-between;align-items:center;gap:12px;
+        -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .neto span{font-size:12px;letter-spacing:.7px;text-transform:uppercase}
+  .neto b{font-size:19px;font-variant-numeric:tabular-nums}
+  .firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
+  .firma{text-align:center}
+  .firma .ln{border-top:1px solid var(--tinta);margin-bottom:5px}
+  .firma .et{font-size:10.5px;color:var(--suave);text-transform:uppercase;
+             letter-spacing:.4px}
+  .acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .btn{flex:1 1 180px;text-align:center;text-decoration:none;cursor:pointer;
+       border-radius:7px;padding:12px 14px;font-size:13.5px;font-weight:700;
+       border:1.5px solid var(--azul);background:#fff;color:var(--azul);
+       font-family:inherit}
   .btn.p{background:var(--azul);color:#fff}
-  .nota{color:var(--suave);font-size:12px;margin-top:18px;line-height:1.6}
-  .err{max-width:620px;margin:60px auto;background:#fff;border-radius:14px;
+  .nota{color:var(--suave);font-size:11px;margin-top:14px;line-height:1.55}
+  .aviso{color:#b3261e;font-size:11.5px;margin-top:10px;font-weight:600}
+  .err{max-width:520px;margin:60px auto;background:#fff;border-radius:12px;
        padding:34px 26px;text-align:center;box-shadow:0 2px 18px rgba(20,40,70,.10)}
-  .err h1{font-size:19px;color:#b3261e;margin:14px 0 8px}
-  .err p{color:var(--suave);font-size:14px;margin:0 auto;max-width:400px}
+  .err h1{font-size:18px;color:#b3261e;margin:14px 0 8px}
+  .err p{color:var(--suave);font-size:13.5px;margin:0 auto;max-width:390px}
+  @media (max-width:560px){
+    .datos{grid-template-columns:1fr}
+    .firmas{gap:28px;margin-top:38px}
+  }
+  /* Los navegadores no imprimen fondos salvo que se les pida, y por
+     defecto heredan la orientacion de la ultima impresion: de ahi que
+     saliera apaisada y en gris. Aqui se fija A4 vertical y se obliga a
+     respetar los colores. */
+  @page{ size:A4 portrait; margin:12mm; }
   @media print{
-    body{background:#fff;padding:0}
-    .hoja{box-shadow:none;max-width:100%}
-    .acc,.nota{display:none}
+    body{background:#fff;padding:0;font-size:11.5px;
+         -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .hoja{box-shadow:none;border:none;max-width:100%;border-radius:0}
+    .acc,.nota{display:none !important}
+    .cuerpo{padding:0}
+    .hoja,table,.datos,.neto,.firmas{page-break-inside:avoid}
   }
 </style>
 </head>
@@ -74,6 +102,22 @@
 
   var MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
     'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+  // Estas listas tienen que coincidir con las de boleta_en_enlace.js, EN
+  // EL MISMO ORDEN: un concepto nuevo se anade al final, nunca en medio,
+  // porque cambiaria el significado de los enlaces ya repartidos.
+  var COD_ING = ['Remuneraci\u00f3n B\u00e1sica', 'Asignaci\u00f3n Familiar',
+    'Horas Extras 25%', 'Horas Extras 35%', 'Otros Ingresos'];
+  var COD_DES = ['AFP 10%', 'ONP 13%', 'Comisi\u00f3n AFP', 'Prima Seguro AFP',
+    'Retenci\u00f3n Renta 5ta', 'Adelanto', 'Cuota de Pr\u00e9stamo',
+    'Retenci\u00f3n Judicial', 'Otros Descuentos'];
+  var COD_APO = ['EsSalud 9%', 'SIS-Microempresa', 'SCTR Pensiones',
+    'SCTR Salud', 'Seguro Vida Ley'];
+
+  // Una etiqueta por posicion del array "t", en el mismo orden que las
+  // pone boleta_en_enlace.js. Si se anade un campo, va al final de las dos.
+  var ET = ['Trabajador:', 'Documento:', 'Cargo:', '\u00c1rea:', 'Fecha Ingreso:',
+    'Jornada:', 'R\u00e9gimen:', 'Sistema Pensionario:', 'Seguro de Salud:'];
 
   function esc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -100,16 +144,6 @@
     return decodeURIComponent(escape(s));
   }
 
-  // Los conceptos viajan como numero para acortar el enlace. Esta lista
-  // tiene que coincidir con la de boleta_en_enlace.js, EN EL MISMO ORDEN:
-  // un concepto nuevo se anade al final, nunca en medio, porque cambiar
-  // el orden cambiaria el significado de los enlaces ya repartidos.
-  var COD_ING = ['Remuneraci\u00f3n B\u00e1sica', 'Asignaci\u00f3n Familiar',
-    'Horas Extras 25%', 'Horas Extras 35%', 'Otros Ingresos'];
-  var COD_DES = ['AFP 10%', 'ONP 13%', 'Comisi\u00f3n AFP', 'Prima Seguro AFP',
-    'Retenci\u00f3n Renta 5ta', 'Adelanto', 'Cuota de Pr\u00e9stamo',
-    'Retenci\u00f3n Judicial', 'Otros Descuentos'];
-
   function conNombres(lista, tabla) {
     var fuera = [];
     for (var i = 0; i < (lista || []).length; i++) {
@@ -125,54 +159,77 @@
     if (!h) return null;
     var m = /(?:^|&)b=([^&]+)/.exec(h);
     if (!m) return null;
-    var dato = m[1];
-    var marca = dato.charAt(0);
-    // "0" es el formato con los nombres escritos enteros y "1" el que
-    // los manda por numero. Se aceptan los dos para que un enlace ya
-    // enviado siga abriendose despues de actualizar el sistema.
+    var dato = m[1], marca = dato.charAt(0);
+    // "0" trae los nombres enteros y "1" los codigos. Se aceptan los dos
+    // para que un enlace enviado antes de actualizar siga abriendose.
     if (marca !== '0' && marca !== '1') return null;
     var b = JSON.parse(aTexto(deB64url(dato.slice(1))));
     if (marca === '1') {
       b.i = conNombres(b.i, COD_ING);
       b.d = conNombres(b.d, COD_DES);
+      b.a = conNombres(b.a, COD_APO);
     }
     return b;
   }
 
-  function filas(lista) {
-    var h = '', suma = 0;
-    for (var i = 0; i < lista.length; i++) {
-      h += '<tr><td>' + esc(lista[i][0]) + '</td><td class="m">' +
-           sol(lista[i][1]) + '</td></tr>';
-      suma += Number(lista[i][1]) || 0;
+  function suma(l) {
+    var s = 0;
+    for (var i = 0; i < (l || []).length; i++) s += Number(l[i][1]) || 0;
+    return Math.round(s * 100) / 100;
+  }
+
+  // Ingresos y descuentos uno al lado del otro, como la boleta del sistema.
+  function dosColumnas(ing, des) {
+    var n = Math.max(ing.length, des.length), h = '';
+    for (var i = 0; i < n; i++) {
+      h += '<tr>' +
+        '<td>' + (ing[i] ? esc(ing[i][0]) : '') + '</td>' +
+        '<td class="m">' + (ing[i] ? sol(ing[i][1]) : '') + '</td>' +
+        '<td>' + (des[i] ? esc(des[i][0]) : '') + '</td>' +
+        '<td class="m">' + (des[i] ? sol(des[i][1]) : '') + '</td></tr>';
     }
-    return { html: h, suma: suma };
+    return h;
   }
 
   function pintar(b) {
-    var emp = b.e || [], tr = b.t || [], per = b.p || [];
-    var ing = filas(b.i || []), des = filas(b.d || []);
-    var periodo = (MESES[per[0]] || '') + ' ' + (per[1] || '');
-
-    // El neto que manda es el que calculo el sistema. Si no cuadrase con
-    // la resta, se avisa en vez de taparlo: una boleta que no cuadra es
-    // un problema que el trabajador tiene que poder ver.
-    var calculado = Math.round((ing.suma - des.suma) * 100) / 100;
+    var emp = b.e || [], tr = b.t || [];
+    var per = b.p || [], periodo = (MESES[per[0]] || '') + ' ' + (per[1] || '');
+    var ing = b.i || [], des = b.d || [], apo = b.a || [];
+    var ti = suma(ing), td = suma(des), ta = suma(apo);
     var neto = Math.round((Number(b.n) || 0) * 100) / 100;
-    var descuadre = Math.abs(calculado - neto) > 0.01;
+    var descuadre = Math.abs(ti - td - neto) > 0.01;
 
     document.title = 'Boleta de Pago - ' + periodo;
 
-    var acuse = '';
-    var correo = emp[2] || '';
+    var datos = '';
+    for (var k = 0; k < ET.length; k++) {
+      if (!ET[k] || !tr[k]) continue;
+      datos += '<div class="dato"><span class="k">' + ET[k] +
+               '</span><span class="v">' + esc(tr[k]) + '</span></div>';
+    }
+
+    var aportes = '';
+    if (apo.length) {
+      aportes = '<table><tr><th colspan="2">Aportes del empleador</th>' +
+        '<th class="m" style="width:16%"></th><th style="width:34%"></th></tr>';
+      for (var j = 0; j < apo.length; j++) {
+        aportes += '<tr><td colspan="2">' + esc(apo[j][0]) + '</td>' +
+          '<td class="m">' + sol(apo[j][1]) + '</td><td></td></tr>';
+      }
+      aportes += '<tr class="tot"><td colspan="2">TOTAL APORTES</td>' +
+        '<td class="m">' + sol(ta) + '</td><td></td></tr></table>' +
+        '<div class="nota" style="margin:-6px 0 12px">Los aportes del ' +
+        'empleador no se descuentan de su remuneraci\u00f3n.</div>';
+    }
+
+    var acuse = '', correo = emp[2] || '';
     if (correo) {
-      var asunto = 'Confirmacion de recepcion de boleta - ' + periodo;
       var cuerpo = 'Confirmo que he recibido mi boleta de pago correspondiente a ' +
         periodo + '.\n\nTrabajador: ' + (tr[0] || '') +
-        '\nDocumento: ' + (tr[1] || '') +
-        '\nNeto recibido: ' + sol(neto) + '\n\nFecha: ' + new Date().toLocaleString('es-PE');
+        '\nDocumento: ' + (tr[1] || '') + '\nNeto recibido: ' + sol(neto) +
+        '\n\nFecha: ' + new Date().toLocaleString('es-PE');
       acuse = '<a class="btn p" href="mailto:' + encodeURIComponent(correo) +
-        '?subject=' + encodeURIComponent(asunto) +
+        '?subject=' + encodeURIComponent('Confirmacion de recepcion de boleta - ' + periodo) +
         '&body=' + encodeURIComponent(cuerpo) + '">\u2709 Confirmar recepci\u00f3n</a>';
     }
 
@@ -182,32 +239,35 @@
           '<div class="per">' + esc(periodo) + '</div></div>' +
         '<div class="cuerpo">' +
           '<div class="emp">' + esc(emp[0] || '') + '</div>' +
-          '<div class="ruc">' + (emp[1] ? 'RUC ' + esc(emp[1]) : '') + '</div>' +
-          '<div class="ficha"><div class="nom">' + esc(tr[0] || '') + '</div>' +
-            '<div class="det">' +
-              (tr[1] ? 'Doc. ' + esc(tr[1]) : '') +
-              (tr[2] ? ' &middot; ' + esc(tr[2]) : '') +
-              (tr[3] ? ' &middot; ' + esc(tr[3]) : '') +
-            '</div></div>' +
-          '<h2>Ingresos</h2><table>' + ing.html +
-            '<tr class="tot"><td>Total ingresos</td><td class="m">' +
-            sol(ing.suma) + '</td></tr></table>' +
-          '<h2>Descuentos</h2><table>' + (des.html ||
-            '<tr><td colspan="2" style="color:#5b6b7c">Sin descuentos</td></tr>') +
-            '<tr class="tot"><td>Total descuentos</td><td class="m">' +
-            sol(des.suma) + '</td></tr></table>' +
+          '<div class="emp-d">' + (emp[1] ? 'RUC ' + esc(emp[1]) : '') +
+            (emp[4] ? ' &nbsp;&middot;&nbsp; ' + esc(emp[4]) : '') + '</div>' +
+          '<div class="datos">' + datos + '</div>' +
+          '<table><tr><th style="width:34%">Ingresos</th>' +
+            '<th class="m" style="width:16%">Importe</th>' +
+            '<th style="width:34%">Descuentos del trabajador</th>' +
+            '<th class="m" style="width:16%">Importe</th></tr>' +
+            dosColumnas(ing, des) +
+            '<tr class="tot"><td>TOTAL INGRESOS</td><td class="m">' + sol(ti) +
+            '</td><td>TOTAL DESCUENTOS</td><td class="m">' + sol(td) +
+            '</td></tr></table>' +
+          aportes +
           '<div class="neto"><span>Neto a pagar</span><b>' + sol(neto) + '</b></div>' +
-          (descuadre ? '<div class="nota" style="color:#b3261e"><b>Aviso:</b> ' +
-            'el neto indicado (' + sol(neto) + ') no coincide con ingresos menos ' +
-            'descuentos (' + sol(calculado) + '). Consulte con su empleador.</div>' : '') +
+          (descuadre ? '<div class="aviso">Aviso: el neto indicado (' + sol(neto) +
+            ') no coincide con ingresos menos descuentos (' + sol(ti - td) +
+            '). Consulte con su empleador.</div>' : '') +
+          '<div class="firmas">' +
+            '<div class="firma"><div class="ln"></div>' +
+              '<div class="et">Empleador</div></div>' +
+            '<div class="firma"><div class="ln"></div>' +
+              '<div class="et">' + esc(tr[0] || 'Trabajador') + '</div></div>' +
+          '</div>' +
           '<div class="acc">' + acuse +
             '<button class="btn" onclick="window.print()">\u2399 Imprimir o guardar PDF</button>' +
           '</div>' +
           '<div class="nota">Documento emitido por su empleador conforme al ' +
-            'D.S. 009-2011-TR. Para guardarlo como PDF, use Imprimir y elija ' +
+            'D.S. 009-2011-TR. Para guardarlo como PDF use Imprimir y elija ' +
             '"Guardar como PDF" como destino.' +
-            (emp[3] ? ' Consultas: ' + esc(emp[3]) + '.' : '') +
-          '</div>' +
+            (emp[3] ? ' Consultas: ' + esc(emp[3]) + '.' : '') + '</div>' +
         '</div>' +
       '</div>';
   }
@@ -224,8 +284,8 @@
       b = leerEnlace();
     } catch (e) {
       fallo('Enlace da\u00f1ado',
-        'El enlace lleg\u00f3 incompleto o cortado. Suele pasar cuando se parte en ' +
-        'dos al copiarlo. Pida a su empleador que se lo reenv\u00ede completo.');
+        'El enlace lleg\u00f3 incompleto o cortado. Suele pasar cuando se parte ' +
+        'en dos al copiarlo. Pida a su empleador que se lo reenv\u00ede completo.');
       return;
     }
     if (!b) {
